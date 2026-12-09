@@ -88,6 +88,49 @@
   .score b { display: block; font-family: "JetBrains Mono", monospace; font-weight: 800; font-size: 40px; line-height: 1; letter-spacing: -.04em; }
   .score span { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
 
+  /* ---------- Livestream ---------- */
+  .stream { border: 2px solid var(--ink); background: var(--card); box-shadow: 5px 5px 0 var(--shadow); margin-bottom: 22px; }
+  .stream-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 0 14px; height: 40px;
+    border-bottom: 2px solid var(--ink); font-size: 12px; letter-spacing: .06em; text-transform: uppercase;
+  }
+  .stream-head a { color: var(--ink); text-decoration: none; font-weight: 700; font-size: 11.5px; }
+  .stream-head a:hover { color: var(--signal); }
+  .stream-body { display: grid; grid-template-columns: minmax(0, 1fr) 360px; }
+  .stream-video { position: relative; aspect-ratio: 16 / 9; background: #000; }
+  .stream-video iframe, .stream-chat iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .stream-chat { position: relative; border-left: 2px solid var(--ink); background: var(--paper); }
+  .stream-chat .chat-off {
+    position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; text-align: center;
+    font: 600 12px "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2);
+  }
+
+  .state { display: flex; flex-direction: column; align-items: center; margin-bottom: 36px; }
+  .state-stats { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; border: 2px solid var(--ink); background: var(--card); }
+  .state-stats div { padding: 16px 12px 12px; border-left: 2px solid var(--ink); text-align: center; }
+  .state-stats div:first-child { border-left: 0; }
+  .state-stats b {
+    display: block; font-weight: 900; font-variation-settings: "wdth" 75; font-size: clamp(40px, 8vw, 72px);
+    line-height: .95; letter-spacing: -.02em;
+  }
+  .state-stats span { font: 800 12px "JetBrains Mono", monospace; letter-spacing: .14em; text-transform: uppercase; }
+  .c-blue { color: #1f5fbf; }
+  .c-red { color: #e0382b; }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .c-blue { color: #6b9fff; }
+    :root:not([data-theme="light"]) .c-red { color: #ff6a5c; }
+  }
+  .state-tag {
+    margin: -2px 0 0; padding: 8px 20px 6px; background: #ffd400; color: #141414; border: 2px solid var(--ink);
+    font-weight: 900; font-variation-settings: "wdth" 80; font-size: clamp(22px, 4vw, 34px); line-height: 1;
+    text-transform: uppercase; letter-spacing: -.005em; transform: rotate(-1.2deg); box-shadow: 4px 4px 0 var(--shadow);
+  }
+
+  @media (max-width: 900px) {
+    .stream-body { grid-template-columns: 1fr; }
+    .stream-chat { border-left: 0; border-top: 2px solid var(--ink); height: 420px; }
+  }
+
   /* ---------- Controls ---------- */
   .controls {
     position: sticky; top: 0; z-index: 10; background: var(--paper);
@@ -361,6 +404,42 @@
       <div class="score"><b id="sPeople">--</b><span>Students</span></div>
     </div>
   </header>
+
+  <section class="stream" aria-label="Livestream">
+    <div class="stream-head">
+      <span class="live"><span class="blip"></span>Watch</span>
+      <a class="mono" href="https://www.youtube.com/watch?v=MvH4zMi_Tw0" target="_blank" rel="noopener">Open on YouTube ↗</a>
+    </div>
+    <div class="stream-body">
+      <div class="stream-video">
+        <iframe src="https://www.youtube.com/embed/MvH4zMi_Tw0?rel=0" title="North Creek TSA livestream" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
+      </div>
+      <div class="stream-chat" id="streamChat"></div>
+    </div>
+  </section>
+  <script>
+    // YouTube's live chat embed only loads when told which domain is hosting it (not possible from file://)
+    (() => {
+      const box = document.getElementById('streamChat');
+      if (location.protocol.startsWith('http')) {
+        const f = document.createElement('iframe');
+        f.title = 'Live chat';
+        f.src = 'https://www.youtube.com/live_chat?v=MvH4zMi_Tw0&embed_domain=' + encodeURIComponent(location.hostname);
+        box.appendChild(f);
+      } else {
+        box.innerHTML = '<div class="chat-off">Live chat shows up on the hosted site</div>';
+      }
+    })();
+  </script>
+
+  <section class="state" aria-label="State qualifiers">
+    <div class="state-stats">
+      <div><b class="c-blue">231</b><span>Students</span></div>
+      <div><b class="c-red">149</b><span>Teams</span></div>
+      <div><b>44</b><span>Events</span></div>
+    </div>
+    <p class="state-tag">All going to state</p>
+  </section>
 </div>
 
 <div class="controls">
