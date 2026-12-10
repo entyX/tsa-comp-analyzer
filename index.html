@@ -868,7 +868,7 @@ function renderBoard() {
       <div class="teams">
         ${e.shown.map(t => `
           <div class="team${t.place ? ` place p${t.place}` : ''}">
-            <div class="tno">${t.place ? `${t.place}${ordinal(t.place).toUpperCase()}` : pad(e.teams.indexOf(t) + 1)}</div>
+            <div class="tno">${t.place ? `${t.place}${ordinal(t.place).toUpperCase()}` : pad(e.rows.indexOf(t) + 1)}</div>
             <div class="team-body">
               <div class="tmeta">${t.extra ? '<span class="ext">Not on sign-up sheet</span>' : `${t.members.length === 1 ? 'Solo' : t.members.length + ' members'}${sizeWarn(e, t)}`}${newTeams.has(t.key) ? '<span class="fresh">New</span>' : ''}</div>
               <div class="names">${t.members.map(m => `<span>${markHit(m, q)}</span>`).join('')}</div>
@@ -936,7 +936,7 @@ function renderModal() {
     : `<b>Within limit</b><p>${teams.length} of ${spots(limit)} filled, so no tiebreaker is needed.</p>`;
   $('mGrid').innerHTML = !teams.length ? '<div class="m-empty" style="grid-column:1/-1">No teams yet</div>' : (e?.rows || teams).map(t => `
     <section class="m-team${t.place ? ` place p${t.place}` : ''}">
-      <header><b>${t.place ? `${t.place}${ordinal(t.place).toUpperCase()}` : `T${pad(teams.indexOf(t) + 1)}`}</b><span>${newTeams.has(t.key) ? '<i class="fresh">New</i>' : ''}${t.extra ? 'Not on sign-up sheet' : `${sizeWarn(ev, t)}${t.members.length === 1 ? 'Solo' : t.members.length + ' members'}`}</span></header>
+      <header><b>${t.place ? `${t.place}${ordinal(t.place).toUpperCase()}` : pad((e?.rows || teams).indexOf(t) + 1)}</b><span>${newTeams.has(t.key) ? '<i class="fresh">New</i>' : ''}${t.extra ? 'Not on sign-up sheet' : `${sizeWarn(ev, t)}${t.members.length === 1 ? 'Solo' : t.members.length + ' members'}`}</span></header>
       <ol>${t.members.map(m => `<li>${markHit(m, q)}</li>`).join('')}</ol>
     </section>`).join('');
 }
