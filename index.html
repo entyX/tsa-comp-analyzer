@@ -234,6 +234,24 @@
   .p-toast { flex-basis: 100%; padding: 7px 14px; border-top: 2px solid var(--ink); text-align: center; font: 800 11px "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: .06em; color: var(--signal); }
   .p-toast:empty { display: none; }
 
+  /* ---------- Leaderboard ---------- */
+  .who { margin-left: auto; display: flex; gap: 10px; align-items: stretch; }
+  .who .finder { margin-left: 0; width: 180px; min-width: 0; }
+  .lb-btn span { padding: 9px 12px; }
+  .lb-btn span svg { margin-right: 2px; }
+  .lb-btn:hover span { color: var(--signal); }
+  .lb-list { list-style: none; margin: 0; padding: 0; counter-reset: none; }
+  .lb-list li { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 10px; padding: 9px 18px; border-bottom: 1px solid var(--rule); }
+  .lb-list li:last-child { border-bottom: 0; }
+  .lb-list li.place { background: color-mix(in srgb, var(--medal) 20%, var(--card)); box-shadow: inset 5px 0 0 var(--medal); }
+  .lb-list .rk { font: 800 13px "JetBrains Mono", monospace; color: var(--ink-2); }
+  .lb-list li.place .rk { color: var(--ink); }
+  .lb-list .who-n { min-width: 0; }
+  .lb-list .pname { font: 700 15px/1.2 Archivo, sans-serif; white-space: normal; }
+  .lb-list small { display: block; margin-top: 2px; font: 600 10px "JetBrains Mono", monospace; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); }
+  .lb-list em { font: 800 15px "JetBrains Mono", monospace; font-style: normal; white-space: nowrap; }
+  .lb-list em i { font: 600 10px "JetBrains Mono", monospace; font-style: normal; color: var(--ink-3); margin-left: 3px; }
+
   /* ---------- Controls ---------- */
   .controls {
     position: sticky; top: 0; z-index: 10; background: var(--paper);
@@ -447,7 +465,9 @@
     .pc-actions button { flex-basis: 50%; }
     .pc-actions button:nth-child(3) { border-left: 0; }
     .pc-actions button:nth-child(n+3) { border-top: 2px solid var(--ink); }
-    .finder { width: 100%; margin-left: 0; }
+    .who .finder { width: auto; flex: 1; }
+    .who { width: 100%; margin-left: 0; }
+    .lb-list li { padding: 9px 14px; grid-template-columns: 34px 1fr auto; }
   }
 
   @media (max-width: 760px) {
@@ -544,10 +564,13 @@
     <button class="flt" data-f="competitive" type="button"><span><i class="lvl c"></i>Competitive <small>over state limit</small></span><b id="fCompetitive">--</b></button>
     <button class="flt" data-f="contested" type="button"><span><i class="lvl m"></i>Contested <small>within limit</small></span><b id="fContested">--</b></button>
     <button class="flt" data-f="uncontested" type="button"><span><i class="lvl"></i>Uncontested <small>1 team</small></span><b id="fUncontested">--</b></button>
+    <div class="who">
+    <button class="flt lb-btn" id="lbBtn" type="button" aria-haspopup="dialog"><span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square" aria-hidden="true"><path d="M4 21V13h5v8M9 21V5h6v16M15 21V9h5v12"/></svg>Leaderboard</span></button>
     <div class="finder" id="finder">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
       <input id="pq" type="search" placeholder="Find a student" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="pqList" aria-label="Find a student">
       <ul id="pqList" role="listbox" hidden></ul>
+    </div>
     </div>
   </div>
   <div class="disclaimer" id="disc" hidden>
@@ -570,6 +593,10 @@
   <div class="m-stats" id="mStats"></div>
   <div class="m-alert" id="mAlert"></div>
   <div class="m-body"><div class="m-grid" id="mGrid"></div></div>
+</dialog>
+
+<dialog class="pcard" id="lbmodal" aria-labelledby="lbTitle">
+  <div class="pc" id="lbCard" tabindex="-1"></div>
 </dialog>
 
 <dialog class="pcard" id="pmodal" aria-labelledby="pName">
@@ -915,6 +942,7 @@ function render() {
   renderBoard();
   if (openKey) renderModal();
   if (personKey) renderPerson();
+  if ($('lbmodal').open) renderLeaderboard();
   if (!routed) { routed = true; routeFromHash(); }
 }
 
@@ -1099,6 +1127,7 @@ function openPerson(key) {
   if (!people.has(key)) return;
   personKey = key;
   if ($('modal').open) $('modal').close();
+  if ($('lbmodal').open) $('lbmodal').close();
   renderPerson();
   if (!$('pmodal').open) { $('pmodal').showModal(); $('pCard').focus(); }
   $('pmodal').querySelector('.pc-scroll').scrollTop = 0;
@@ -1349,9 +1378,52 @@ async function share(kind, rethrow) {
   }
 }
 
+// ---------- Leaderboard ----------
+function renderLeaderboard() {
+  const ranked = [...people.values()].filter(p => p.rank).sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name));
+  const scroll = $('lbCard').querySelector('.pc-scroll')?.scrollTop || 0;
+  $('lbCard').innerHTML = `
+    <div class="pc-head">
+      <div class="pc-title">
+        <div class="idx"><span>North Creek TSA · ${rankedCount} ranked students</span></div>
+        <h2 id="lbTitle">Leaderboard</h2>
+      </div>
+      <button class="m-close" id="lbClose" type="button" aria-label="Close">×</button>
+    </div>
+    <div class="pc-scroll">
+      ${ranked.length ? `<ol class="lb-list">${ranked.map(p => {
+        const counts = [1, 2, 3, 4, 5].map(n => [n, p.entries.filter(x => x.place === n).length]).filter(([, c]) => c);
+        return `<li class="${p.rank <= 3 ? 'place p' + p.rank : ''}">
+          <span class="rk">#${p.rank}</span>
+          <span class="who-n">${nameBtn(p.name, '')}<small>${counts.map(([n, c]) => `${placeLabel(n)} ×${c}`).join(' · ')}</small></span>
+          <em>${fmtPts(p.points)}<i>pts</i></em>
+        </li>`;
+      }).join('')}</ol>` : '<div class="m-empty" style="margin:18px">No placements yet</div>'}
+    </div>
+    <div class="pc-pts">Points: 1st 4 · 2nd 3 · 3rd 2 · 4th 1 · 5th 0.5 · ties share a rank</div>`;
+  const sc = $('lbCard').querySelector('.pc-scroll');
+  if (sc) sc.scrollTop = scroll;
+}
+function openLeaderboard() {
+  if ($('modal').open) $('modal').close();
+  if ($('pmodal').open) $('pmodal').close();
+  $('lbCard').innerHTML = '';
+  renderLeaderboard();
+  if (!$('lbmodal').open) { $('lbmodal').showModal(); $('lbCard').focus(); }
+  history.replaceState(null, '', '#leaderboard');
+}
+$('lbBtn').addEventListener('click', openLeaderboard);
+$('lbmodal').addEventListener('click', ev => {
+  if (ev.target === $('lbmodal') || ev.target.closest('#lbClose')) $('lbmodal').close();
+});
+$('lbmodal').addEventListener('close', () => {
+  if (location.hash === '#leaderboard') history.replaceState(null, '', location.pathname + location.search);
+});
+
 function routeFromHash() {
   const m = location.hash.match(/^#student=(.+)$/);
   if (m) openPerson(decodeURIComponent(m[1]).replace(/-/g, ' '));
+  if (location.hash === '#leaderboard') openLeaderboard();
 }
 
 // ---------- Student finder ----------
