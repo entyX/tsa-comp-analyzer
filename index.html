@@ -178,31 +178,57 @@
   }
   .pname:hover, .pname:focus-visible { text-decoration-color: var(--signal); outline: 0; }
 
-  /* ---------- Student card ---------- */
-  dialog.pmodal { width: min(720px, calc(100vw - 32px)); height: auto; max-height: calc(100dvh - 48px); }
-  .p-stats { grid-template-columns: repeat(4, 1fr); }
-  .p-stats .rk { background: var(--ink); color: var(--paper); }
-  .p-stats .rk span { color: var(--paper); opacity: .8; }
-  .p-list { list-style: none; margin: 0; padding: 0; border: 2px solid var(--ink); background: var(--card); }
-  .p-list .team:last-child { border-bottom: 0; }
-  .pev {
-    border: 0; padding: 0; background: none; color: inherit; cursor: pointer; text-align: left;
-    font: 800 17px/1.2 Archivo, sans-serif; text-transform: uppercase; font-variation-settings: "wdth" 88;
+  /* ---------- Student card (a shareable card, not a panel) ---------- */
+  dialog.pcard {
+    width: min(740px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); padding: 0; border: 0;
+    background: transparent; overflow: visible; color: #141414;
   }
-  .pev:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
-  .p-with { margin-top: 4px; font-size: 14px; color: var(--ink-2); line-height: 1.4; }
-  .p-list .team-body { padding-top: 12px; }
-  .p-note { margin: 12px 0 0; font: 600 11px "JetBrains Mono", monospace; letter-spacing: .04em; color: var(--ink-2); }
-  .p-share { display: flex; flex-wrap: wrap; align-items: stretch; border-top: 2px solid var(--ink); background: var(--card); flex-shrink: 0; }
-  .p-share button {
-    border: 0; border-right: 2px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; padding: 13px 16px;
-    font: 800 11.5px "JetBrains Mono", monospace; letter-spacing: .06em; text-transform: uppercase;
+  dialog.pcard[open] { animation: rise .2s ease-out; }
+  dialog.pcard::backdrop { background: rgba(10,10,10,.6); backdrop-filter: blur(2px); }
+  @keyframes rise { from { transform: translateY(12px) scale(.98); opacity: 0; } }
+  .pc {
+    --bg: #f2eee3; --mute: rgba(20,20,20,.62); --line: rgba(20,20,20,.18);
+    position: relative; background: var(--bg); border-radius: 26px; padding: 30px 40px 34px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.35); max-height: calc(100dvh - 24px); overflow-y: auto;
   }
-  .p-share button[hidden] { display: none; }
-  .p-share button:hover { background: var(--ink); color: var(--paper); }
-  .p-share button:first-child { background: var(--signal); color: #fff; }
-  .p-share button:first-child:hover { filter: brightness(1.1); }
-  .p-toast { align-self: center; padding: 0 14px; font: 700 11.5px "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: .06em; color: var(--signal); }
+  .pc.b1 { --bg: #f4d23f; } .pc.b2 { --bg: #d7dbe0; } .pc.b3 { --bg: #e8ad7e; } .pc.b4 { --bg: #c6c2b8; } .pc.b5 { --bg: #d6aa76; }
+  .pc-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; font-weight: 800; }
+  .pc-brand { font: 900 17px Archivo, sans-serif; letter-spacing: -.01em; }
+  .pc-brand span { font-weight: 600; }
+  .pc-medals { display: flex; gap: 14px; font: 800 12px "JetBrains Mono", monospace; letter-spacing: .04em; }
+  .pc-rank { font: 900 18px Archivo, sans-serif; white-space: nowrap; }
+  .pc-close {
+    position: absolute; top: -12px; right: -12px; width: 36px; height: 36px; border-radius: 50%; border: 0; cursor: pointer;
+    background: #141414; color: #fff; font: 400 22px/1 "JetBrains Mono", monospace; box-shadow: 0 4px 12px rgba(0,0,0,.3);
+  }
+  .pc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 26px; }
+  .pc-label { font: 800 14px Archivo, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
+  .pc-name { margin: 6px 0 0; font: 900 26px/1.05 Archivo, sans-serif; font-variation-settings: "wdth" 90; text-transform: uppercase; }
+  .pc-big { font: 900 clamp(96px, 17vw, 150px)/.82 Archivo, sans-serif; font-variation-settings: "wdth" 112; letter-spacing: -.05em; margin: 18px 0 0; }
+  .pc-big small { font-size: .32em; letter-spacing: -.01em; margin-left: 6px; }
+  .pc-pill { display: inline-block; margin-top: 16px; background: #141414; color: var(--bg); border-radius: 999px; padding: 7px 14px; font: 900 13px "JetBrains Mono", monospace; letter-spacing: .1em; text-transform: uppercase; }
+  .pc-hist { margin-top: 26px; }
+  .pc-bars { position: relative; display: flex; align-items: flex-end; gap: 3px; height: 96px; margin-top: 12px; }
+  .pc-bars i { flex: 1; background: rgba(20,20,20,.3); min-height: 2px; }
+  .pc-bars i.me { background: #141414; }
+  .pc-you { position: absolute; bottom: 0; top: -6px; width: 2px; background: #141414; transform: translateX(-1px); }
+  .pc-you b { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); background: #141414; color: var(--bg); border-radius: 5px; padding: 2px 7px; font: 900 10px "JetBrains Mono", monospace; letter-spacing: .1em; }
+  .pc-axis { display: flex; justify-content: space-between; margin-top: 8px; font: 800 11px "JetBrains Mono", monospace; color: var(--mute); }
+  .pc-ev { list-style: none; margin: 10px 0 0; padding: 0; }
+  .pc-ev li { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .pc-ev .pev { font: 700 15px/1.3 Archivo, sans-serif; text-transform: none; font-variation-settings: "wdth" 100; }
+  .pc-ev em { font: 900 17px Archivo, sans-serif; font-style: normal; white-space: nowrap; }
+  .pc-ev em.none { color: var(--mute); font-weight: 700; }
+  .pc-pts { font: 700 11px "JetBrains Mono", monospace; color: var(--mute); margin-top: 12px; }
+  .pc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 28px; }
+  .pc-btn {
+    border-radius: 999px; padding: 13px 24px; cursor: pointer; font: 900 13px "JetBrains Mono", monospace; letter-spacing: .12em; text-transform: uppercase;
+    background: #141414; color: var(--bg); border: 2px solid #141414;
+  }
+  .pc-btn.ghost { background: transparent; color: #141414; }
+  .pc-btn:hover { transform: translateY(-1px); }
+  .pc-link { border: 0; background: none; padding: 4px 2px; cursor: pointer; color: #141414; font: 700 12px "JetBrains Mono", monospace; text-decoration: underline; text-underline-offset: 3px; }
+  .p-toast { font: 800 12px "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: .06em; }
 
   /* ---------- Controls ---------- */
   .controls {
@@ -410,15 +436,11 @@
     .m-grid { grid-template-columns: 1fr; gap: 14px; }
     .m-alert { padding: 10px 16px; }
     .m-alert p { font-size: 14px; }
-    dialog.pmodal { width: 100vw; max-height: none; height: 100dvh; }
-    .pmodal .m-body { padding: 16px; }
-    .p-stats { grid-template-columns: repeat(2, 1fr); }
-    .p-stats div:nth-child(3) { border-left: 0; }
-    .p-stats div:nth-child(n+3) { border-top: 2px solid var(--ink); }
-    .p-share { position: sticky; bottom: 0; }
-    .p-share button { flex: 1 1 33%; padding: 13px 8px; border-bottom: 2px solid var(--ink); }
-    .p-toast { flex-basis: 100%; padding: 8px 14px; text-align: center; }
-    .p-toast:empty { display: none; }
+    .pc { padding: 24px 22px 26px; border-radius: 22px; }
+    .pc-grid { grid-template-columns: 1fr; gap: 26px; margin-top: 20px; }
+    .pc-medals { display: none; }
+    .pc-close { top: 8px; right: 8px; }
+    .pc-top { padding-right: 36px; }
     .finder { width: 100%; margin-left: 0; }
   }
 
@@ -544,24 +566,8 @@
   <div class="m-body"><div class="m-grid" id="mGrid"></div></div>
 </dialog>
 
-<dialog class="modal pmodal" id="pmodal" aria-labelledby="pName">
-  <div class="m-head">
-    <div class="m-title"><div class="idx" id="pIdx"></div><h2 id="pName"></h2></div>
-    <button class="m-close" id="pClose" type="button" aria-label="Close">×</button>
-  </div>
-  <div class="m-stats p-stats" id="pStats"></div>
-  <div class="m-body">
-    <ol class="p-list" id="pList"></ol>
-    <p class="p-note">Points: 1st = 4 · 2nd = 3 · 3rd = 2 · 4th = 1 · 5th = 0.5</p>
-  </div>
-  <div class="p-share">
-    <button type="button" data-share="text">Copy text</button>
-    <button type="button" data-share="img">Copy image</button>
-    <button type="button" data-share="dl">Save image</button>
-    <button type="button" data-share="native" hidden>Share</button>
-    <button type="button" data-share="link">Copy link</button>
-    <span class="p-toast" id="pToast" role="status"></span>
-  </div>
+<dialog class="pcard" id="pmodal" aria-labelledby="pName">
+  <div class="pc" id="pCard"></div>
 </dialog>
 
 <script>
@@ -1093,28 +1099,61 @@ function openPerson(key) {
   history.replaceState(null, '', '#student=' + slug(key));
 }
 
+// Points histogram for everyone with points: one bar per point (0.5–1 → first bar, 1.5–2 → second, ...)
+function histogram() {
+  const ranked = [...people.values()].filter(p => p.points > 0);
+  const n = Math.max(1, Math.ceil(Math.max(0, ...ranked.map(p => p.points))));
+  const bins = Array(n).fill(0);
+  for (const p of ranked) bins[Math.ceil(p.points) - 1]++;
+  return bins;
+}
+const binOf = pts => Math.ceil(pts) - 1;
+const topPct = p => Math.max(1, Math.ceil(p.rank / rankedCount * 100));
+const best = p => Math.min(...p.entries.map(x => x.place || 99));
+
 function renderPerson() {
   const p = people.get(personKey);
   if (!p) { $('pmodal').close(); return; }
-  const placed = p.entries.filter(x => x.place);
-  const medals = [1, 2, 3, 4, 5].map(n => [n, placed.filter(x => x.place === n).length]).filter(([, c]) => c);
-  $('pIdx').textContent = medals.length ? medals.map(([n, c]) => `${c}× ${placeLabel(n)}`).join(' · ') : 'Student card';
-  $('pName').textContent = p.name;
-  $('pStats').innerHTML = `
-    <div class="rk"><b>${p.rank ? '#' + p.rank : '—'}</b><span>${p.rank ? `Rank of ${rankedCount}` : 'Not ranked'}</span></div>
-    <div><b>${fmtPts(p.points)}</b><span>Points</span></div>
-    <div><b>${placed.length}</b><span>Placements</span></div>
-    <div><b>${pad(p.entries.length)}</b><span>Events</span></div>`;
-  $('pList').innerHTML = p.entries.map(({ e, t, place }) => {
-    const mates = t.members.filter(m => pkey(m) !== p.key);
-    return `<li class="team${place ? ` place p${place}` : ''}">
-      ${place ? `<div class="tno">${placeLabel(place)}</div>` : ''}
-      <div class="team-body">
-        <button class="pev" type="button" data-ev="${esc(e.mk)}">${esc(evTitle(e))}</button>
-        <div class="p-with">${mates.length ? 'With ' + mates.map(m => nameBtn(m, '')).join(', ') : 'Solo'}</div>
+  const b = best(p), bins = histogram(), peak = Math.max(...bins), me = p.points > 0 ? binOf(p.points) : -1;
+  const counts = [1, 2, 3, 4, 5].map(n => [n, p.entries.filter(x => x.place === n).length]).filter(([, c]) => c);
+  $('pCard').className = 'pc' + (b < 99 ? ' b' + b : '');
+  $('pCard').innerHTML = `
+    <button class="pc-close" id="pClose" type="button" aria-label="Close">×</button>
+    <div class="pc-top">
+      <div class="pc-brand">North Creek <span>TSA</span></div>
+      <div class="pc-medals">${counts.map(([n, c]) => `<span>${placeLabel(n)} ×${c}</span>`).join('')}</div>
+      <div class="pc-rank">${p.rank ? 'No. ' + p.rank : 'Unranked'}</div>
+    </div>
+    <div class="pc-grid">
+      <div>
+        <div class="pc-label">Points</div>
+        <h2 class="pc-name" id="pName">${esc(p.name)}</h2>
+        <div class="pc-big">${fmtPts(p.points)}<small>pts</small></div>
+        <span class="pc-pill">${p.rank ? `Top ${topPct(p)}%` : 'No placements'}</span>
+        <div class="pc-hist">
+          <div class="pc-label">How everyone did</div>
+          <div class="pc-bars">
+            ${bins.map((c, i) => `<i class="${i === me ? 'me' : ''}" style="height:${Math.max(2, c / peak * 100)}%"></i>`).join('')}
+            ${me >= 0 ? `<span class="pc-you" style="left:${(me + .5) / bins.length * 100}%"><b>YOU</b></span>` : ''}
+          </div>
+          <div class="pc-axis"><span>1 pt</span><span>${Math.ceil(bins.length / 2)} pts</span><span>${bins.length} pts</span></div>
+        </div>
       </div>
-    </li>`;
-  }).join('');
+      <div>
+        <div class="pc-label">Events</div>
+        <ul class="pc-ev">${p.entries.map(({ e, place }) => `
+          <li><button class="pev" type="button" data-ev="${esc(e.mk)}">${esc(evTitle(e))}</button><em class="${place ? '' : 'none'}">${place ? placeLabel(place) : '—'}</em></li>`).join('')}
+        </ul>
+        <div class="pc-pts">1st 4 · 2nd 3 · 3rd 2 · 4th 1 · 5th 0.5 pts</div>
+      </div>
+    </div>
+    <div class="pc-actions">
+      <button class="pc-btn" type="button" data-share="card">Share card</button>
+      <button class="pc-btn ghost" type="button" data-share="text">Copy text</button>
+      <button class="pc-link" type="button" data-share="dl">Save image</button>
+      <button class="pc-link" type="button" data-share="link">Copy link</button>
+      <span class="p-toast" id="pToast" role="status"></span>
+    </div>`;
 }
 
 function personText(p) {
@@ -1127,85 +1166,99 @@ function personText(p) {
   return lines.join('\n');
 }
 
-// ---------- Share image (drawn on a canvas in the board's light style) ----------
-function mix(hex, base, amt) {
-  const h = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16));
-  const a = h(hex), b = h(base);
-  return `rgb(${a.map((v, i) => Math.round(v * amt + b[i] * (1 - amt))).join(',')})`;
-}
+// ---------- Share image: the same card, drawn on a canvas ----------
+const CARD_BG = { 1: '#f4d23f', 2: '#d7dbe0', 3: '#e8ad7e', 4: '#c6c2b8', 5: '#d6aa76', 99: '#f2eee3' };
 function fit(ctx, text, max) {
   if (ctx.measureText(text).width <= max) return text;
   while (text.length > 1 && ctx.measureText(text + '…').width > max) text = text.slice(0, -1);
   return text.trimEnd() + '…';
 }
+function wrap(ctx, text, max, lines = 2) {
+  const out = []; let cur = '';
+  for (const w of text.split(' ')) {
+    const t = cur ? cur + ' ' + w : w;
+    if (ctx.measureText(t).width > max && cur) { out.push(cur); cur = w; } else cur = t;
+  }
+  out.push(cur);
+  if (out.length > lines) { out.length = lines; out[lines - 1] = fit(ctx, out[lines - 1] + '…', max); }
+  return out;
+}
 
 async function personCanvas(p) {
-  try { await Promise.all(['900 80px Archivo', '800 34px Archivo', '800 30px "JetBrains Mono"', '600 22px "JetBrains Mono"'].map(f => document.fonts.load(f))); } catch {}
-  const W = 1080, P = 64, ROW = 108, INK = '#141414', PAPER = '#f2eee3', CARD = '#fbf9f3', SIG = '#ff4f00';
-  const H = P + 44 + 120 + 36 + 150 + 40 + Math.max(1, p.entries.length) * ROW + 40 + 96 + P;
+  try { await Promise.all(['900 150px Archivo', '700 15px Archivo', '800 12px "JetBrains Mono"'].map(f => document.fonts.load(f))); } catch {}
+  const S = 2, W = 740, PX = 40, COL = 330, RX = PX + COL + 40, RW = W - RX - PX, INK = '#141414';
+  const MUTE = 'rgba(20,20,20,.62)', bg = CARD_BG[best(p)] || CARD_BG[99];
+  const m = document.createElement('canvas').getContext('2d');
+  m.font = '700 15px Archivo, sans-serif';
+  const rows = p.entries.map(x => ({ ...x, lines: wrap(m, evTitle(x.e), RW - 70) }));
+  const listH = rows.reduce((h, r) => h + 24 + r.lines.length * 19, 0);
+  const H = Math.max(500, 118 + listH + 120);
+
   const cv = document.createElement('canvas');
-  cv.width = W; cv.height = H;
+  cv.width = W * S; cv.height = H * S;
   const c = cv.getContext('2d');
-  c.fillStyle = PAPER; c.fillRect(0, 0, W, H);
-  c.textBaseline = 'alphabetic';
+  c.scale(S, S);
+  c.fillStyle = bg; c.beginPath(); c.roundRect(0, 0, W, H, 26); c.fill();
+  const txt = (t, x, y, font, color = INK, align = 'left') => { c.font = font; c.fillStyle = color; c.textAlign = align; c.fillText(t, x, y); };
 
-  let y = P;
-  c.fillStyle = '#4a4740'; c.font = '700 24px "JetBrains Mono", monospace';
-  c.fillText('NORTH CREEK TSA · TIEBREAKER RESULTS 2026–27', P, y + 24);
-  y += 44;
+  // top row
+  txt('North Creek', PX, 52, '900 17px Archivo, sans-serif');
+  txt('TSA', PX + c.measureText('North Creek ').width, 52, '600 17px Archivo, sans-serif');
+  txt(p.rank ? 'No. ' + p.rank : 'Unranked', W - PX, 52, '900 18px Archivo, sans-serif', INK, 'right');
+  const counts = [1, 2, 3, 4, 5].map(n => [n, p.entries.filter(x => x.place === n).length]).filter(([, k]) => k);
+  txt(counts.map(([n, k]) => `${placeLabel(n)} ×${k}`).join('   '), W / 2, 51, '800 12px "JetBrains Mono", monospace', INK, 'center');
 
-  // Name, shrunk to fit one line
-  let size = 104;
-  c.fillStyle = INK;
-  do { c.font = `900 ${size}px Archivo, sans-serif`; size -= 4; } while (size > 52 && c.measureText(p.name.toUpperCase()).width > W - 2 * P);
-  c.fillText(fit(c, p.name.toUpperCase(), W - 2 * P), P, y + 100);
-  y += 120 + 36;
-
-  // Stat boxes
-  const placed = p.entries.filter(x => x.place).length;
-  const stats = [[p.rank ? '#' + p.rank : '—', p.rank ? `RANK OF ${rankedCount}` : 'NOT RANKED'], [fmtPts(p.points), 'POINTS'], [String(placed), 'PLACEMENTS'], [String(p.entries.length), 'EVENTS']];
-  const bw = (W - 2 * P) / 4;
-  c.fillStyle = INK; c.fillRect(P + 10, y + 10, W - 2 * P, 150);
-  stats.forEach(([big, small], i) => {
-    const x = P + i * bw;
-    c.fillStyle = i === 0 ? INK : CARD; c.fillRect(x, y, bw, 150);
-    c.fillStyle = i === 0 ? PAPER : INK;
-    c.font = '800 64px "JetBrains Mono", monospace'; c.fillText(big, x + 24, y + 84);
-    c.font = '700 20px "JetBrains Mono", monospace'; c.fillText(small, x + 24, y + 124);
+  // left column
+  txt('POINTS', PX, 104, '800 14px Archivo, sans-serif', MUTE);
+  c.font = '900 26px Archivo, sans-serif';
+  txt(fit(c, p.name.toUpperCase(), COL), PX, 134, '900 26px Archivo, sans-serif');
+  const big = fmtPts(p.points);
+  let size = 150;
+  do { c.font = `900 ${size}px Archivo, sans-serif`; size -= 6; } while (c.measureText(big).width > COL - 70 && size > 60);
+  txt(big, PX - 4, 256, c.font);
+  const bw = c.measureText(big).width;
+  txt('pts', PX + bw + 6, 256, '900 46px Archivo, sans-serif');
+  // pill
+  const pill = p.rank ? `TOP ${topPct(p)}%` : 'NO PLACEMENTS';
+  c.font = '900 13px "JetBrains Mono", monospace';
+  const pw = c.measureText(pill).width + 32;
+  c.fillStyle = INK; c.beginPath(); c.roundRect(PX, 276, pw, 32, 16); c.fill();
+  txt(pill, PX + 16, 297, c.font, bg);
+  // histogram
+  txt('HOW EVERYONE DID', PX, 352, '800 14px Archivo, sans-serif', MUTE);
+  const bins = histogram(), peak = Math.max(...bins), me = p.points > 0 ? binOf(p.points) : -1;
+  const hx = PX, hy = 378, hh = 96, gap = 3, barW = (COL - gap * (bins.length - 1)) / bins.length;
+  bins.forEach((k, i) => {
+    const h = Math.max(2, k / peak * hh);
+    c.fillStyle = i === me ? INK : 'rgba(20,20,20,.3)';
+    c.fillRect(hx + i * (barW + gap), hy + hh - h, barW, h);
   });
-  c.strokeStyle = INK; c.lineWidth = 4;
-  c.strokeRect(P, y, W - 2 * P, 150);
-  for (let i = 1; i < 4; i++) { c.beginPath(); c.moveTo(P + i * bw, y); c.lineTo(P + i * bw, y + 150); c.stroke(); }
-  y += 150 + 40;
+  if (me >= 0) {
+    const x = hx + me * (barW + gap) + barW / 2;
+    c.fillStyle = INK; c.fillRect(x - 1, hy - 6, 2, hh + 6);
+    c.beginPath(); c.roundRect(x - 20, hy - 26, 40, 18, 5); c.fill();
+    txt('YOU', x, hy - 13, '900 10px "JetBrains Mono", monospace', bg, 'center');
+  }
+  c.font = '800 11px "JetBrains Mono", monospace';
+  txt('1 pt', hx, hy + hh + 20, c.font, MUTE);
+  txt(`${Math.ceil(bins.length / 2)} pts`, hx + COL / 2, hy + hh + 20, c.font, MUTE, 'center');
+  txt(`${bins.length} pts`, hx + COL, hy + hh + 20, c.font, MUTE, 'right');
 
-  // Event rows
-  const listH = Math.max(1, p.entries.length) * ROW;
-  c.fillStyle = INK; c.fillRect(P + 10, y + 10, W - 2 * P, listH);
-  c.fillStyle = CARD; c.fillRect(P, y, W - 2 * P, listH);
-  p.entries.forEach(({ e, t, place }, i) => {
-    const ry = y + i * ROW;
-    if (place) {
-      c.fillStyle = mix(MEDAL[place], CARD, .22); c.fillRect(P, ry, W - 2 * P, ROW);
-      c.fillStyle = MEDAL[place]; c.fillRect(P, ry, 12, ROW);
-      c.fillStyle = INK; c.font = '800 32px "JetBrains Mono", monospace'; c.fillText(placeLabel(place), P + 34, ry + 66);
-    }
-    const tx = P + (place ? 140 : 34);
-    c.fillStyle = INK; c.font = '800 34px Archivo, sans-serif';
-    c.fillText(fit(c, evTitle(e).toUpperCase(), W - P - tx - 24), tx, ry + 50);
-    const mates = t.members.filter(m => pkey(m) !== p.key);
-    c.fillStyle = '#4a4740'; c.font = '600 22px "JetBrains Mono", monospace';
-    c.fillText(fit(c, mates.length ? 'with ' + mates.join(', ') : 'solo', W - P - tx - 24), tx, ry + 84);
-    if (i) { c.fillStyle = INK; c.fillRect(P, ry - 1, W - 2 * P, 2); }
-  });
-  c.strokeStyle = INK; c.lineWidth = 4; c.strokeRect(P, y, W - 2 * P, listH);
-  y += listH + 40;
+  // right column: events
+  txt('EVENTS', RX, 104, '800 14px Archivo, sans-serif', MUTE);
+  let y = 118;
+  for (const r of rows) {
+    const h = 24 + r.lines.length * 19;
+    r.lines.forEach((l, i) => txt(l, RX, y + 28 + i * 19, '700 15px Archivo, sans-serif'));
+    txt(r.place ? placeLabel(r.place) : '—', RX + RW, y + 29, `${r.place ? 900 : 700} 17px Archivo, sans-serif`, r.place ? INK : MUTE, 'right');
+    y += h;
+    c.fillStyle = 'rgba(20,20,20,.18)'; c.fillRect(RX, y, RW, 1);
+  }
 
-  // Footer promo
-  c.fillStyle = SIG; c.fillRect(P, y, W - 2 * P, 96);
-  c.strokeRect(P, y, W - 2 * P, 96);
-  c.fillStyle = '#fff'; c.font = '800 28px "JetBrains Mono", monospace';
+  // footer: where to see everyone else
   const host = siteUrl().replace(/^https?:\/\//, '').replace(/\/$/, '');
-  c.fillText(fit(c, host ? `SEE EVERY RESULT → ${host.toUpperCase()}` : 'NORTH CREEK TSA TIEBREAKERS', W - 2 * P - 56), P + 28, y + 58);
+  txt(host ? `See every result at ${host}` : 'North Creek TSA tiebreaker results 2026–27', PX, H - 32, '800 12px "JetBrains Mono", monospace', MUTE);
+  c.textAlign = 'left';
   return cv;
 }
 const canvasBlob = cv => new Promise(r => cv.toBlob(r, 'image/png'));
@@ -1239,6 +1292,19 @@ async function share(kind) {
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 5000);
       toast('Image saved');
+    }
+    if (kind === 'card') {
+      // phones: open the share sheet with the image; desktop: copy the image (or save it if copying isn't allowed)
+      const blob = personCanvas(p).then(canvasBlob);
+      const file = new File([await blob], fileName(p), { type: 'image/png' });
+      if (navigator.canShare?.({ files: [file] })) {
+        await navigator.share({ files: [file], title: `${p.name} · TSA results`, text: personText(p) });
+      } else {
+        try {
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+          toast('Card copied, paste it anywhere');
+        } catch { return share('dl'); }
+      }
     }
     if (kind === 'native') {
       const file = new File([await canvasBlob(await personCanvas(p))], fileName(p), { type: 'image/png' });
@@ -1311,14 +1377,16 @@ document.addEventListener('click', ev => {
   const e = ev.target.closest('.pev');
   if (e) { $('pmodal').close(); openModal(e.dataset.ev); }
 });
-$('pClose').addEventListener('click', () => $('pmodal').close());
 $('pmodal').addEventListener('click', ev => { if (ev.target === $('pmodal')) $('pmodal').close(); });
 $('pmodal').addEventListener('close', () => {
   personKey = null;
   if (location.hash.startsWith('#student=')) history.replaceState(null, '', location.pathname + location.search);
 });
-for (const b of document.querySelectorAll('[data-share]')) b.addEventListener('click', () => share(b.dataset.share));
-if (navigator.share) document.querySelector('[data-share="native"]').hidden = false;
+$('pmodal').addEventListener('click', ev => {
+  if (ev.target.closest('#pClose')) return $('pmodal').close();
+  const b = ev.target.closest('[data-share]');
+  if (b) share(b.dataset.share);
+});
 window.addEventListener('hashchange', routeFromHash);
 
 $('board').addEventListener('click', ev => {
