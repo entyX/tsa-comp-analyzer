@@ -12,12 +12,12 @@
     --card: #fbf9f3;
     --ink: #141414;
     --ink-2: #4a4740;
-    --ink-3: #8a8578;
+    --ink-3: #6f6a5e;
     --rule: #d9d3c4;
     --signal: #ff4f00;
     --hilite: #ffe14d;
     --shadow: var(--ink);
-    --card-h: 380px;
+    --card-h: 400px;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
@@ -25,7 +25,7 @@
       --card: #1b1a18;
       --ink: #efeadc;
       --ink-2: #bdb7a8;
-      --ink-3: #7c776b;
+      --ink-3: #958f81;
       --rule: #34322d;
       --signal: #ff5a14;
       --hilite: #c9a800;
@@ -86,7 +86,7 @@
   .score { padding: 12px 22px 10px; border-left: 2px solid var(--ink); }
   .score:first-child { border-left: 0; }
   .score b { display: block; font-family: "JetBrains Mono", monospace; font-weight: 800; font-size: 40px; line-height: 1; letter-spacing: -.04em; }
-  .score span { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
+  .score span { font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
 
   /* ---------- State qualifiers ---------- */
   .state { display: flex; flex-direction: column; align-items: center; margin-bottom: 36px; }
@@ -111,20 +111,39 @@
   }
 
   /* ---------- Placements ---------- */
-  /* flat fills in the board's paper-and-ink style */
-  .p1 { --medal: #f2cf4a; }
-  .p2 { --medal: #d3d6da; }
-  .p3 { --medal: #d99a64; }
-  .p4 { --medal: #b5b1a7; }
-  .p5 { --medal: #c49a6c; }
-  .team.place { background: var(--medal); color: #141414; border-bottom: 2px solid var(--ink); }
-  .team.place .tno { color: #141414; }
-  .team.place .tmeta { color: rgba(20,20,20,.7); }
-  .team.place .names mark { background: #fff; }
-  .pl-tag { background: #141414; color: #fff; padding: 1px 5px; font-weight: 800; }
-  .ext { font-weight: 800; }
-  .m-team.place header { background: var(--medal); color: #141414; }
-  .m-team.place header span { color: #141414; }
+  /* light tint of the medal colour, a solid bar on the left, and a slow, faint light sweep */
+  .p1 { --medal: #e9b824; }
+  .p2 { --medal: #a7adb5; }
+  .p3 { --medal: #c97b3f; }
+  .p4 { --medal: #8e8a81; }
+  .p5 { --medal: #a8743f; }
+  .team.place {
+    position: relative; overflow: hidden;
+    background: color-mix(in srgb, var(--medal) 20%, var(--card));
+    box-shadow: inset 5px 0 0 var(--medal);
+  }
+  .team.place .tno { color: var(--ink); font-weight: 800; }
+  .m-team.place { border-color: var(--ink); }
+  .m-team.place header {
+    position: relative; overflow: hidden;
+    background: color-mix(in srgb, var(--medal) 28%, var(--card)); box-shadow: inset 5px 0 0 var(--medal);
+  }
+  .m-team.place header b { font-family: "JetBrains Mono", monospace; }
+  .team.place::after, .m-team.place header::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(105deg, transparent 38%, rgba(255,255,255,.38) 50%, transparent 62%);
+    transform: translateX(-110%); animation: sheen 7s ease-in-out infinite;
+  }
+  .p2::after { animation-delay: .5s; }
+  .p3::after { animation-delay: 1s; }
+  .p4::after, .p5::after { animation-delay: 1.5s; }
+  @keyframes sheen { 0%, 70% { transform: translateX(-110%); } 92%, 100% { transform: translateX(110%); } }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .team.place::after,
+    :root:not([data-theme="light"]) .m-team.place header::after { opacity: .35; }
+  }
+  @media (prefers-reduced-motion: reduce) { .team.place::after, .m-team.place header::after { display: none; } }
+  .ext { color: var(--signal); font-weight: 800; }
 
   /* ---------- Controls ---------- */
   .controls {
@@ -158,7 +177,7 @@
     cursor: pointer; padding: 0; font: inherit; box-shadow: 3px 3px 0 var(--shadow); transition: transform .1s, box-shadow .1s;
   }
   .flt:not(.on):hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--shadow); }
-  .flt span { padding: 8px 12px; font: 700 12px "JetBrains Mono", monospace; letter-spacing: .06em; text-transform: uppercase; display: flex; align-items: center; gap: 6px; }
+  .flt span { padding: 9px 13px; font: 700 12px "JetBrains Mono", monospace; letter-spacing: .05em; text-transform: uppercase; display: flex; align-items: center; gap: 6px; }
   .flt small { font-weight: 600; color: var(--ink-3); letter-spacing: .02em; text-transform: none; }
   .flt b { border-left: 2px solid var(--ink); padding: 8px 10px; font: 800 13px "JetBrains Mono", monospace; min-width: 38px; text-align: center; }
   .flt.on { background: var(--ink); color: var(--paper); transform: translate(3px, 3px); box-shadow: 0 0 0 var(--shadow); }
@@ -199,7 +218,7 @@
   .warn { color: var(--signal); font-weight: 800; }
 
 
-  .m-desc { padding: 14px 26px; border-bottom: 2px solid var(--ink); font-size: 15px; line-height: 1.55; color: var(--ink-2); background: var(--card); flex-shrink: 0; }
+  .m-desc { padding: 16px 26px; border-bottom: 2px solid var(--ink); font-size: 15.5px; line-height: 1.6; color: var(--ink-2); max-width: none; background: var(--card); flex-shrink: 0; }
   .m-desc[hidden] { display: none; }
   .m-empty { border: 2px dashed var(--ink-3); padding: 48px 20px; text-align: center; font: 600 13px "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); }
 
@@ -213,10 +232,10 @@
 
   .card-head { display: grid; grid-template-columns: 1fr auto auto; border-bottom: 2px solid var(--ink); }
   .card-title { padding: 12px 14px 12px; min-width: 0; }
-  .idx { font: 600 11px "JetBrains Mono", monospace; color: var(--ink-3); letter-spacing: .06em; }
+  .idx { font: 600 11.5px "JetBrains Mono", monospace; color: var(--ink-2); letter-spacing: .05em; }
   .card-title h2 {
-    margin: 4px 0 0; font-size: 19px; line-height: 1.02; font-weight: 850; text-transform: uppercase;
-    font-variation-settings: "wdth" 80; letter-spacing: -.01em;
+    margin: 5px 0 0; font-size: 19px; line-height: 1.08; font-weight: 850; text-transform: uppercase;
+    font-variation-settings: "wdth" 88; letter-spacing: 0;
     display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   }
   .tally {
@@ -224,27 +243,27 @@
     display: flex; flex-direction: column; justify-content: center; align-items: center;
   }
   .tally b { font: 800 30px/1 "JetBrains Mono", monospace; letter-spacing: -.05em; }
-  .tally span { font: 700 9.5px "JetBrains Mono", monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); margin-top: 3px; }
+  .tally span { font: 700 10.5px "JetBrains Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); margin-top: 3px; }
 
   .teams { flex: 1; overflow-y: auto; min-height: 0; position: relative; scrollbar-width: thin; scrollbar-color: var(--ink) transparent; }
   .teams::-webkit-scrollbar { width: 6px; }
   .teams::-webkit-scrollbar-thumb { background: var(--ink); }
-  .team { display: grid; grid-template-columns: 38px 1fr; border-bottom: 1px solid var(--rule); }
+  .team { display: grid; grid-template-columns: 46px 1fr; border-bottom: 1px solid var(--rule); }
   .team:last-child { border-bottom: 0; }
   .tno {
-    font: 800 13px "JetBrains Mono", monospace; color: var(--ink-3); padding: 12px 0 0 14px;
+    font: 700 13px "JetBrains Mono", monospace; color: var(--ink-3); padding: 13px 0 0 14px;
   }
-  .team-body { padding: 11px 14px 12px 0; min-width: 0; }
-  .tmeta { font: 600 10px "JetBrains Mono", monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 6px; display: flex; gap: 8px; align-items: center; }
+  .team-body { padding: 12px 14px 13px 0; min-width: 0; }
+  .tmeta { font: 600 11px "JetBrains Mono", monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 6px; display: flex; gap: 8px; align-items: center; }
   .fresh { background: var(--signal); color: #fff; padding: 1px 5px; font-style: normal; }
   body:has(dialog[open]) { overflow: hidden; }
-  .names { display: flex; flex-wrap: wrap; gap: 3px 14px; font-size: 14.5px; font-weight: 500; line-height: 1.35; }
+  .names { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 15px; font-weight: 550; line-height: 1.4; }
   .names span { white-space: nowrap; }
   .names mark { background: var(--hilite); color: inherit; padding: 0 2px; box-decoration-break: clone; }
 
   .card-foot {
-    border-top: 2px solid var(--ink); padding: 7px 14px; display: flex; justify-content: space-between;
-    font: 600 10.5px "JetBrains Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2);
+    border-top: 2px solid var(--ink); padding: 8px 14px; display: flex; justify-content: space-between;
+    font: 600 11px "JetBrains Mono", monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2);
   }
   .card-foot { align-items: center; }
   .foot-r { display: flex; align-items: center; gap: 12px; }
@@ -290,7 +309,7 @@
   .m-stats div { padding: 12px 26px; border-left: 2px solid var(--ink); }
   .m-stats div:first-child { border-left: 0; }
   .m-stats b { display: block; font: 800 30px/1 "JetBrains Mono", monospace; letter-spacing: -.04em; }
-  .m-stats span { font: 700 10.5px "JetBrains Mono", monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
+  .m-stats span { font: 700 11px "JetBrains Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
   .m-stats .c { background: var(--signal); color: #fff; }
   .m-stats .c span { color: #fff; }
   .m-alert { display: flex; gap: 14px; align-items: baseline; padding: 12px 26px; border-bottom: 2px solid var(--ink); flex-shrink: 0; }
@@ -303,7 +322,7 @@
   .m-team { background: var(--card); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--shadow); }
   .m-team header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--ink); padding: 10px 14px; }
   .m-team header b { font: 800 22px/1 "JetBrains Mono", monospace; letter-spacing: -.04em; }
-  .m-team header span { font: 600 10.5px "JetBrains Mono", monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); display: flex; gap: 8px; align-items: center; }
+  .m-team header span { font: 600 11px "JetBrains Mono", monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); display: flex; gap: 8px; align-items: center; }
   .m-team ol { list-style: none; margin: 0; padding: 4px 0; counter-reset: m; }
   .m-team li { counter-increment: m; padding: 8px 14px; font-size: 16px; font-weight: 600; display: flex; gap: 12px; align-items: baseline; border-bottom: 1px solid var(--rule); }
   .m-team li:last-child { border-bottom: 0; }
@@ -851,7 +870,7 @@ function renderBoard() {
           <div class="team${t.place ? ` place p${t.place}` : ''}">
             <div class="tno">${t.place ? `${t.place}${ordinal(t.place).toUpperCase()}` : pad(e.teams.indexOf(t) + 1)}</div>
             <div class="team-body">
-              <div class="tmeta">${t.place ? `<span class="pl-tag">${t.place}${ordinal(t.place)} place</span>` : ''}${t.extra ? '<span class="ext">Not on sign-up sheet</span>' : `${t.members.length === 1 ? 'Solo' : t.members.length + ' members'}${sizeWarn(e, t)}`}${newTeams.has(t.key) ? '<span class="fresh">New</span>' : ''}</div>
+              <div class="tmeta">${t.extra ? '<span class="ext">Not on sign-up sheet</span>' : `${t.members.length === 1 ? 'Solo' : t.members.length + ' members'}${sizeWarn(e, t)}`}${newTeams.has(t.key) ? '<span class="fresh">New</span>' : ''}</div>
               <div class="names">${t.members.map(m => `<span>${markHit(m, q)}</span>`).join('')}</div>
             </div>
           </div>`).join('')}
@@ -917,7 +936,7 @@ function renderModal() {
     : `<b>Within limit</b><p>${teams.length} of ${spots(limit)} filled, so no tiebreaker is needed.</p>`;
   $('mGrid').innerHTML = !teams.length ? '<div class="m-empty" style="grid-column:1/-1">No teams yet</div>' : (e?.rows || teams).map(t => `
     <section class="m-team${t.place ? ` place p${t.place}` : ''}">
-      <header><b>${t.place ? `${t.place}${ordinal(t.place).toUpperCase()}` : `T${pad(teams.indexOf(t) + 1)}`}</b><span>${newTeams.has(t.key) ? '<i class="fresh">New</i>' : ''}${t.extra ? 'Not on sign-up sheet' : `${sizeWarn(ev, t)}${t.place ? `${t.place}${ordinal(t.place)} place · ` : ''}${t.members.length === 1 ? 'Solo' : t.members.length + ' members'}`}</span></header>
+      <header><b>${t.place ? `${t.place}${ordinal(t.place).toUpperCase()}` : `T${pad(teams.indexOf(t) + 1)}`}</b><span>${newTeams.has(t.key) ? '<i class="fresh">New</i>' : ''}${t.extra ? 'Not on sign-up sheet' : `${sizeWarn(ev, t)}${t.members.length === 1 ? 'Solo' : t.members.length + ' members'}`}</span></header>
       <ol>${t.members.map(m => `<li>${markHit(m, q)}</li>`).join('')}</ol>
     </section>`).join('');
 }
