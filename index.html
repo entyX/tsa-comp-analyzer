@@ -88,23 +88,7 @@
   .score b { display: block; font-family: "JetBrains Mono", monospace; font-weight: 800; font-size: 40px; line-height: 1; letter-spacing: -.04em; }
   .score span { font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
 
-  /* ---------- Livestream ---------- */
-  .stream { border: 2px solid var(--ink); background: var(--card); box-shadow: 5px 5px 0 var(--shadow); margin-bottom: 22px; }
-  .stream-head {
-    display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 0 14px; height: 40px;
-    border-bottom: 2px solid var(--ink); font-size: 12px; letter-spacing: .06em; text-transform: uppercase;
-  }
-  .stream-head a { color: var(--ink); text-decoration: none; font-weight: 700; font-size: 11.5px; }
-  .stream-head a:hover { color: var(--signal); }
-  .stream-body { display: grid; grid-template-columns: minmax(0, 1fr) 360px; }
-  .stream-video { position: relative; aspect-ratio: 16 / 9; background: #000; }
-  .stream-video iframe, .stream-chat iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  .stream-chat { position: relative; border-left: 2px solid var(--ink); background: var(--paper); }
-  .stream-chat .chat-off {
-    position: absolute; inset: 0; display: grid; place-items: center; padding: 20px; text-align: center;
-    font: 600 12px "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2);
-  }
-
+  /* ---------- State qualifiers ---------- */
   .state { display: flex; flex-direction: column; align-items: center; margin-bottom: 36px; }
   .state-stats { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; border: 2px solid var(--ink); background: var(--card); }
   .state-stats div { padding: 16px 12px 12px; border-left: 2px solid var(--ink); text-align: center; }
@@ -126,10 +110,52 @@
     text-transform: uppercase; letter-spacing: -.005em; transform: rotate(-1.2deg); box-shadow: 4px 4px 0 var(--shadow);
   }
 
-  @media (max-width: 900px) {
-    .stream-body { grid-template-columns: 1fr; }
-    .stream-chat { border-left: 0; border-top: 2px solid var(--ink); height: 420px; }
+  /* ---------- Placements ---------- */
+  .p1 { --medal: linear-gradient(120deg, #fbe58a 0%, #e9b824 38%, #fff4b8 50%, #e0a91a 62%, #c98f0c 100%); --medal-ink: #4a3300; }
+  .p2 { --medal: linear-gradient(120deg, #f4f6f8 0%, #c4cad2 38%, #ffffff 50%, #b9c0c9 62%, #98a0aa 100%); --medal-ink: #2f3640; }
+  .p3 { --medal: linear-gradient(120deg, #f2be92 0%, #c9793c 38%, #f8d3b0 50%, #bf6f33 62%, #9a5421 100%); --medal-ink: #4a2208; }
+  .p4 {
+    --medal: radial-gradient(circle at 20% 30%, rgba(255,255,255,.25) 0 1.5px, transparent 2px) 0 0 / 11px 13px,
+             radial-gradient(circle at 70% 60%, rgba(0,0,0,.18) 0 1.5px, transparent 2px) 0 0 / 17px 15px,
+             linear-gradient(135deg, #bdb9b0 0%, #9a968d 45%, #b1ada4 70%, #8b877e 100%);
+    --medal-ink: #2a2824;
   }
+  .p5 {
+    --medal: repeating-linear-gradient(96deg, rgba(90,50,15,.0) 0 7px, rgba(90,50,15,.22) 7px 9px, rgba(90,50,15,0) 9px 15px, rgba(255,230,190,.18) 15px 16px),
+             linear-gradient(180deg, #d29d63 0%, #b97f45 55%, #c48c52 100%);
+    --medal-ink: #3a2007;
+  }
+  .team.place {
+    position: relative; overflow: hidden; background: var(--medal); color: #141414;
+    border-bottom: 2px solid var(--ink); grid-template-columns: 52px 1fr;
+  }
+  .team.place .tno {
+    padding: 10px 0 0 12px; color: var(--medal-ink); font: 900 26px/1 Archivo, sans-serif; font-variation-settings: "wdth" 75;
+    letter-spacing: -.03em;
+  }
+  .team.place .tno sup { font: 800 10px "JetBrains Mono", monospace; letter-spacing: .02em; vertical-align: top; margin-left: 1px; }
+  .team.place .tmeta { color: var(--medal-ink); opacity: .85; }
+  .team.place .names { font-weight: 700; }
+  .team.place .names mark { background: #fff; }
+  .pl-tag { background: #141414; color: #fff; padding: 1px 5px; font-weight: 800; }
+  .ext { color: var(--medal-ink); font-weight: 800; }
+  /* light sweep across medal rows */
+  .team.place::after, .m-team.place header::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%);
+    transform: translateX(-120%); animation: sheen 5s ease-in-out infinite;
+  }
+  .p2::after { animation-delay: .4s !important; }
+  .p3::after { animation-delay: .8s !important; }
+  .p4::after, .p5::after { opacity: .5; animation-delay: 1.2s !important; }
+  @keyframes sheen { 0%, 55% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
+  @media (prefers-reduced-motion: reduce) { .team.place::after, .m-team.place header::after { animation: none; display: none; } }
+
+  .m-team.place { border-width: 3px; }
+  .m-team.place header { position: relative; overflow: hidden; background: var(--medal); color: #141414; }
+  .m-team.place header b { color: var(--medal-ink); font-family: Archivo, sans-serif; font-weight: 900; font-size: 26px; font-variation-settings: "wdth" 75; }
+  .m-team.place header b sup { font: 800 11px "JetBrains Mono", monospace; vertical-align: top; }
+  .m-team.place header span { color: var(--medal-ink); }
 
   /* ---------- Controls ---------- */
   .controls {
@@ -405,33 +431,6 @@
     </div>
   </header>
 
-  <section class="stream" aria-label="Livestream">
-    <div class="stream-head">
-      <span class="live"><span class="blip"></span>Watch</span>
-      <a class="mono" href="https://www.youtube.com/watch?v=MvH4zMi_Tw0" target="_blank" rel="noopener">Open on YouTube ↗</a>
-    </div>
-    <div class="stream-body">
-      <div class="stream-video">
-        <iframe src="https://www.youtube.com/embed/MvH4zMi_Tw0?rel=0" title="North Creek TSA livestream" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
-      </div>
-      <div class="stream-chat" id="streamChat"></div>
-    </div>
-  </section>
-  <script>
-    // YouTube's live chat embed only loads when told which domain is hosting it (not possible from file://)
-    (() => {
-      const box = document.getElementById('streamChat');
-      if (location.protocol.startsWith('http')) {
-        const f = document.createElement('iframe');
-        f.title = 'Live chat';
-        f.src = 'https://www.youtube.com/live_chat?v=MvH4zMi_Tw0&embed_domain=' + encodeURIComponent(location.hostname);
-        box.appendChild(f);
-      } else {
-        box.innerHTML = '<div class="chat-off">Live chat shows up on the hosted site</div>';
-      }
-    })();
-  </script>
-
   <section class="state" aria-label="State qualifiers">
     <div class="state-stats">
       <div><b class="c-blue">231</b><span>Students</span></div>
@@ -547,6 +546,86 @@ const matchKey = s => {
   const k = clean(s).toLowerCase().replace(/\(.*?\)/g, '').replace(/&/g, 'and').replace(/[^a-z0-9]/g, '');
   return ALIASES[k] || k;
 };
+
+// In-school tiebreaker results (from the "TSA Tiebreaker Results North Creek 2026-27" video).
+// Keyed by the event name as it appears in the sign-up sheet; one entry per place, 1st first.
+const RESULTS = {
+  'Animation': ['Tejas Sunke', 'Samhitha Nekkanty', 'Suhruth Iyer, Tejdeep Kolli, Shreyans Jain'],
+  'Animatronics': ['Rishi Kumpatla, Atishay Gupta, Adyan Ali', 'Pranav Gottumukkala, Abhinav Gottumukkala, Arsh Jain', 'Hemanth Irava, Anish Saravanane, Sriyansh Gavarraju'],
+  'Architectural Design': ['Krish Shah, Vihaan Singh, Arul Saravanan, Sankeerth Vallapureddy', 'Riddhesh Jaini, Rithwik Bhimanadhuni, Rithwik Rajashekara, Vyom Joshi', 'Anish Saravanane, Rohan Koppuravuri, Nikhil Ramkumar, Karthik Yakkali', 'Jaeyoon Kim, Soumil Pole, Vivaan Pole, Aarav Patil'],
+  'Artificial Intelligence': ['Shaurya Sahdev, Rayan Alam', 'Vyom Joshi, Ronit Agarwal', 'Videep Mannava, Sybe Hofman', 'Viraat Nellutla, Ryan Wang'],
+  'Audio Podcasting': ['Shresta Srinivasa, Anshika Vinnakota, Anaya Borade, Sashvitha Poobalan', 'Gautham Manigantan, Joel Bijoy, Aayush Pant, Harshi Abburi', 'Anna Abraham, Anusha Date, Jaithra Putane, Dhriti Burugupalli, Ishaan Agarwal', 'Samuel Kopp, Keerth Kotha, Sreehaas Adabala'],
+  'Biotechnology Design': ['Nishad Satghare, Ruhaan Sidhu, Vihaan Singh, Arul Saravanan, Videep Mannava, Advaith Koushik', 'Muhammad Koul, Tejas Sunke, Viraat Nellutla', 'Meenakshi Eashwar, Shravya More, Sanjana Krishnan'],
+  'Board Game Design': ['Joshita Munnangi, Anshika Vinnakota, Anisha Datta, Vaibhu Lakkakula', 'Aayush Sowmya, Suhruth Iyer', 'Chatur Paruchuri, Timmy Hu, Kashyap Vellore, Siddharth Karkera'],
+  'Catapult': ['Nathan Parcon, Nilay Lakhani, Auden Chang', 'Madhav Bansal, Soumil Pole, Vivaan Pole, Adyan Ali', 'Rithwik Bhimanadhuni, Kunwoo Lee, Jai Agarwal, Sreehaas Adabala'],
+  'Childrens Stories': ['Nayana Surisetti, Varenya Pothukuchi, Kavya Subramanian', 'Rohan Devineni, Taran Sidana, Rishik Venkatesh, Nishanth Nandakumar', 'Krish Shah, Lasya Vadakuppa, Aashini Ramesh, Tanvi Kuttuva, Akshita Burra, Krithi Grandhe'],
+  'Computer-Aided Design 2D, Architecture': ['Ali Mirza', 'Kanha Sharma', 'Shahaan Dhebar', 'Nishka Bansal'],
+  'Computer-Aided Design 3D, Engineering': ['Andy Zhang', 'Pranav Malladi', 'Riddhesh Jaini', 'Noli Bruk'],
+  'Concept Art': ['Sahithya Vellanki', 'Beikun Hu', 'Shravya More'],
+  'Cybersecurity': ['Videep Mannava, Nolan Lance, Yocheng Liao, Stone Zhou', 'Rithwik Bhimanadhuni, Rithwik Rajashekara, Suluv Vaish', 'Abhi Kaki, Evan Wang, Hiranmay Kuntumalla, Adhu Manikandan'],
+  'Data Science and Analytics': ['Nishad Satghare, Sujan Saravanan', 'Samhitha Nekkanty', 'Vyom Joshi, Ronit Agarwal'],
+  'Debating Technology Issues': ['Jiya Gupta, Jaithra Putane', 'Shrita Palla, Ananya Mallick', 'Neel Khilnani, Keyan Shah'],
+  'Digital Video Production': ['Keyan Shah, Aadhav Iyer, Max Trepp, Neil James, Rithwik Bhimanadhuni, Kunwoo Lee', 'Connor Huang, Nithilan SasiKumar, Jaithra Putane, Joel Bijoy, Harnek Singh, Sreehaas Adabala', 'Anish Thalanki, Himai Kumar Gurrala, Shreyan Gurram, Vihaan Balabadra', 'Ananya Meduri, Mukhil Dhanasekar, Aarush Patil, Avisha Agrawal, Saisha Agarwal'],
+  'Dragster Design': ['Avi Palaskar', 'Himai Kumar Gurrala', 'Will Prangley'],
+  'Drone Challenge': ['Shaurya Dattani, Tejdeep Kolli, Dhruv Ranjan, Anushthan Rawal, Rishit Kharbanda, Sriyansh Gavarraju', 'Samuel Joseph Thommana, Aaditya Periannan, Shaaz Alicherry, Arnav Boyed, Quinlan Pradana, Muhammad Nyel', 'Tej Simha Tummapudi, Aakash Bothra'],
+  'Engineering Design': ['Nishad Satghare, Ruhaan Sidhu, Madhav Bansal, Vihaan Singh', 'Suhrit Goyal, Trishul Reddy Bodala', 'Vedant Gopalan, Om Kharade, Neel Khilnani, Arul Saravanan', 'Nita Swadesh, Priyanka Vara, Riya Ageeru', 'Gyandeep Kintali, Pranav Sharma, Aaryan Panuganti, Ryan Wang'],
+  'Extemporaneous Speech': ['Aashini Ramesh', 'Anahata Guha', 'Samick Churi'],
+  'Fashion Design and Technology': ['Bhadra Pillai, Nita Swadesh', 'David Sun, Layahari Pradeep, Saniru Egodagamage, Lalith Senthil', 'Sashvitha Poobalan, Anaya Borade'],
+  'Flight Endurance': ['Meher Aryan Buruguru', 'Sushanth Vegineti', 'Visagan Saravanan'],
+  'Forensic Science': ['Avisha Agrawal, Saisha Agarwal', 'Vanshika Kalluri, Chloe Lee', 'Nikhil Tummapudi, Aaryan Krishnan', 'David Sun, Layahari Pradeep'],
+  'Future Technology and Engineering Teacher': ['Riddhesh Jaini', 'Snigdha Sri Garlapati', 'Sana Shaik', 'Rajit Sen'],
+  'Hybrid Racer XL': ['Saatvik Patel, Vyom Joshi, Pranav Malladi, Meher Aryan Buruguru', 'Vihan Lella, Suhaan Jaiswal, Avyukt Agarwal, Naitik Patni', 'Vivaan Singh, Anish Thalanki, Visagan Saravanan, Shreyan Gurram', 'Mikail Ahmed, Aryaman Rao, Yusuf Abbasi'],
+  'Interior Design': ['Arul Saravanan, Lasya Vadakuppa', 'Vedant Gopalan, Tanvi Kuttuva', 'Nayana Surisetti, Varenya Pothukuchi', 'Ananya Lingampalli, Sahasra Chigurupati'],
+  'Infographic': ['Nishka Bansal', 'Rithwik Bhimanadhuni', 'Krithi Grandhe'],
+  'Manufacturing Prototype': ['Nishad Satghare, Rayan Alam, Keyan Shah, Neel Khilnani, Om Kharade, Shaurya Sahdev', 'Pranav Gottumukkala, Arsh Jain, Krish Varrier, Shrey Shah, Siddharth Evani, Abhinav Gottumukkala', 'Devansh Rastogi, Rohan Koppuravuri, Karthik Yakkali'],
+  'Music Production': ['Matthew Song', 'Auden Chang, Riku Wabiko', 'Aarush Patil'],
+  'On Demand Video': ['Connor Huang, Nithilan SasiKumar, Jaithra Putane, Joel Bijoy, Harnek Singh, Neil James', 'Natalie Ho, Melanie Ho, Disha Puradkar, Carolyn Xu', 'Aaditya Periannan, Jonathan Chen, Sanshray Chundru'],
+  'Photographic Technology': ['Niya Aslam', 'Aditi Sanwal', 'Suhruth Iyer'],
+  'Prepared Presentation': ['Tej Simha Tummapudi', 'Sneha Sankar'],
+  'Promotional Design': ['Shresta Srinivasa', 'Anika Bhandari', 'Ananya Lingampalli', 'Sahasra Chigurupati'],
+  'Robotics': ['Pranav Malladi, Saatvik Patel, Meher Aryan Buruguru', 'Charik Malik, Aarush Pathki, Bilal Iftikhar', 'Avaneesh Vijayaraj, Aarush Patel Vemula, Srivar Desai'],
+  'Silent Film': ['Kody Choi, Rishik Birru, Joel Bijoy, Aayush Pant, Gautham Manigantan, Jaithra Putane', 'Sahithya Vellanki, Aarna Vinay', 'Seth Han, Kunwoo Lee, Akshat Kumar'],
+  'Software Development': ['Aryaman Rao, Mikail Ahmed, Nishad Satghare, Reyansh Kuntawar, Saatvik Patel, Satwik Mannepalli', 'Ronit Agarwal, Rayan Alam, Shaurya Sahdev, Vyom Joshi, Sujan Saravanan, Vedant Gopalan', 'Viraat Nellutla, Gautham Manigantan, Aayush Pant, Shaurya Gera, Shaurya Bansal, Anvith Neelam', 'Shresta Srinivasa, Snigdha Sri Garlapati'],
+  'STEM Mass Media': ['Akshita Burra, Aahna Dattkaya, Aashini Ramesh', 'Keyan Shah, Neel Khilnani, Neil James', 'Connor Huang, Ruhaan Sidhu, Matthew Song'],
+  'Structural Design and Engineering': ['Max Trepp, Aadhav Iyer', 'Nishtha Priya, Ajooni Dhanoa', 'Shaurya Dattani, Tejdeep Kolli', 'Ahana Ghatuparthi, Laasya Vemulapalli', 'Shahaan Dhebar, Adhyan Rangole'],
+  'Technology Bowl': ['Calvin Widjaja, Lalith Senthil, Max Trepp'],
+  'Technology Problem Solving': ['Sneha Sankar, Rithvikh Kumar', 'Aarush Pathki, Shayantam Singh', 'Riddhesh Jaini, Aaryan Panuganti'],
+  'Transportation Modeling': ['Om Kharade', 'Saatvik Patel', 'Akshaj Varma Jeenagiri', 'Sanshray Chundru', 'Mikail Ahmed'],
+  'Video Game Design': ['Shaurya Sahdev, Rithwik Rajashekara, Aarush Sengupta, Ronit Agarwal, Vyom Joshi, Rayan Alam', 'Nathan Parcon, Nilay Lakhani, Reyansh Sahoo, Vihaan Balabadra, Aarush Pathki, Riku Wabiko', 'Videep Mannava, Nolan Lance, Saniru Egodagamage, Stone Zhou, Yocheng Liao, David Sun', 'Arun Manukonda, Akshaj Varma Jeenagiri, Karthik Ravuru, Shantanu Baliyan'],
+  'Vlogging': ['Ryan Wang, Harnek Singh, Joel Bijoy, Gordon Zhang', 'Sarayu Nukala, Gautham Manigantan, Jaithra Putane', 'Krishna Gupta, Avi Palaskar, Harshit Singh, Jaisathvik Nara', 'Shaurya Bansal, Connor Huang, Adit Agarwal, Sankeerth Vallapureddy, Krish Shah, Samick Churi', 'Gagana R, Nitya Anand'],
+  'Webmaster': ['Reyansh Kuntawar, Madhav Bansal, Advaith Koushik, Connor Huang, Shreya Battula, Saatvik Patel', 'Viraat Nellutla, Aayush Pant, Gautham Manigantan, Tej Simha Tummapudi, Nikhil Tummapudi, Harshi Abburi'],
+};
+const RESULTS_BY_KEY = new Map(Object.entries(RESULTS).map(([k, v]) => [matchKey(k), v.map(p => p.split(/\s*,\s*/))]));
+const ordinal = n => ['st', 'nd', 'rd'][n - 1] || 'th';
+
+// Same person if the names match, or first and last names match (ignores middle names/extra spaces)
+function samePerson(a, b) {
+  a = norm(a).replace(/[^a-z ]/g, ''); b = norm(b).replace(/[^a-z ]/g, '');
+  if (a === b) return true;
+  const A = a.split(' '), B = b.split(' ');
+  return A[0] === B[0] && A.at(-1) === B.at(-1);
+}
+
+// Tag each signed-up team with its place; placements with no matching team become extra rows.
+// Returns the rows to show: placed teams in place order, then everyone else in sign-up order.
+function withPlaces(e) {
+  const places = RESULTS_BY_KEY.get(e.mk);
+  for (const t of e.teams) delete t.place;
+  if (!places) return e.teams;
+  const placed = [];
+  places.forEach((names, i) => {
+    let best = null, bestScore = 0;
+    for (const t of e.teams) {
+      if (t.place) continue;
+      const score = names.filter(n => t.members.some(m => samePerson(m, n))).length;
+      if (score > bestScore) { best = t; bestScore = score; }
+    }
+    if (best && bestScore * 2 >= names.length) { best.place = i + 1; placed.push(best); }
+    else placed.push({ members: names, key: e.key + '|place' + (i + 1), place: i + 1, extra: true });
+  });
+  placed.sort((a, b) => a.place - b.place);
+  return [...placed, ...e.teams.filter(t => !t.place)];
+}
 
 function buildLimits(rows) {
   const header = rows[0].map(h => clean(h).toLowerCase());
@@ -707,6 +786,7 @@ async function load(manual = false) {
       e.limit = info?.limit ?? null;
       e.info = info || null;
       e.size = sizeOf(info);
+      e.rows = withPlaces(e);
     }
     const keys = new Set(events.flatMap(e => e.teams.map(t => t.key)));
     if (seenTeams) for (const k of keys) if (!seenTeams.has(k)) newTeams.add(k);
@@ -765,8 +845,8 @@ function renderBoard() {
   let list = events.map((e, i) => {
     const idx = i + 1;
     if (filterMode !== 'all' && level(e) !== filterMode) return null;
-    if (!q || norm(e.name).includes(q)) return { ...e, idx, shown: e.teams };
-    const shown = e.teams.filter(t => t.members.some(m => norm(m).includes(q)));
+    if (!q || norm(e.name).includes(q)) return { ...e, idx, shown: e.rows };
+    const shown = e.rows.filter(t => t.members.some(m => norm(m).includes(q)));
     return shown.length ? { ...e, idx, shown } : null;
   }).filter(Boolean);
 
@@ -799,10 +879,10 @@ function renderBoard() {
       </div>
       <div class="teams">
         ${e.shown.map(t => `
-          <div class="team">
-            <div class="tno">${pad(e.teams.indexOf(t) + 1)}</div>
+          <div class="team${t.place ? ` place p${t.place}` : ''}">
+            <div class="tno">${t.place ? `${t.place}<sup>${ordinal(t.place)}</sup>` : pad(e.teams.indexOf(t) + 1)}</div>
             <div class="team-body">
-              <div class="tmeta">${t.members.length === 1 ? 'Solo' : t.members.length + ' members'}${sizeWarn(e, t)}${newTeams.has(t.key) ? '<span class="fresh">New</span>' : ''}</div>
+              <div class="tmeta">${t.place ? `<span class="pl-tag">${t.place}${ordinal(t.place)} place</span>` : ''}${t.extra ? '<span class="ext">Not on sign-up sheet</span>' : `${t.members.length === 1 ? 'Solo' : t.members.length + ' members'}${sizeWarn(e, t)}`}${newTeams.has(t.key) ? '<span class="fresh">New</span>' : ''}</div>
               <div class="names">${t.members.map(m => `<span>${markHit(m, q)}</span>`).join('')}</div>
             </div>
           </div>`).join('')}
@@ -866,9 +946,9 @@ function renderModal() {
     : teams.length === 1
     ? `<b>Uncontested</b><p>Only one team has signed up, so no tiebreaker is needed.</p>`
     : `<b>Within limit</b><p>${teams.length} of ${spots(limit)} filled, so no tiebreaker is needed.</p>`;
-  $('mGrid').innerHTML = !teams.length ? '<div class="m-empty" style="grid-column:1/-1">No teams yet</div>' : teams.map((t, n) => `
-    <section class="m-team">
-      <header><b>T${pad(n + 1)}</b><span>${newTeams.has(t.key) ? '<i class="fresh">New</i>' : ''}${sizeWarn(ev, t)}${t.members.length === 1 ? 'Solo' : t.members.length + ' members'}</span></header>
+  $('mGrid').innerHTML = !teams.length ? '<div class="m-empty" style="grid-column:1/-1">No teams yet</div>' : (e?.rows || teams).map(t => `
+    <section class="m-team${t.place ? ` place p${t.place}` : ''}">
+      <header><b>${t.place ? `${t.place}<sup>${ordinal(t.place)}</sup>` : `T${pad(teams.indexOf(t) + 1)}`}</b><span>${newTeams.has(t.key) ? '<i class="fresh">New</i>' : ''}${t.extra ? 'Not on sign-up sheet' : `${sizeWarn(ev, t)}${t.place ? `${t.place}${ordinal(t.place)} place · ` : ''}${t.members.length === 1 ? 'Solo' : t.members.length + ' members'}`}</span></header>
       <ol>${t.members.map(m => `<li>${markHit(m, q)}</li>`).join('')}</ol>
     </section>`).join('');
 }
