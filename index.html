@@ -1152,13 +1152,22 @@ function renderPerson() {
       <div class="pc-pts">Points: 1st 4 · 2nd 3 · 3rd 2 · 4th 1 · 5th 0.5</div>
     </div>
     <div class="pc-actions">
-      <button type="button" data-share="card">Share card</button>
+      <button type="button" data-share="card">${mobileShare() ? 'Share image' : 'Copy image'}</button>
       <button type="button" data-share="text">Copy text</button>
       <button type="button" data-share="dl">Save image</button>
       <button type="button" data-share="link">Copy link</button>
       <span class="p-toast" id="pToast" role="status"></span>
     </div>`;
+  // draw the share image now, so a click can copy or share it straight away
+  // (browsers only allow clipboard/share right after a click, and drawing takes a moment)
+  cardImg = { key: p.key, blob: personCanvas(p).then(canvasBlob) };
+  cardImg.blob.then(b => { cardImg.file = new File([b], fileName(p), { type: 'image/png' }); }, () => {});
 }
+
+let cardImg = null;
+const imgBlob = p => cardImg?.key === p.key ? cardImg.blob : personCanvas(p).then(canvasBlob);
+// phones and tablets get the share sheet (which has Save / Copy Photo); computers copy straight to the clipboard
+const mobileShare = () => matchMedia('(pointer: coarse)').matches && !!navigator.canShare;
 
 function personText(p) {
   const lines = [`${p.name} · North Creek TSA tiebreaker results 2026–27`];
@@ -1295,7 +1304,7 @@ function toast(msg) {
   toastTimer = setTimeout(() => { $('pToast').textContent = ''; }, 2500);
 }
 
-async function share(kind) {
+async function share(kind, rethrow) {
   const p = people.get(personKey);
   if (!p) return;
   try {
@@ -1306,29 +1315,26 @@ async function share(kind) {
       await navigator.clipboard.writeText(url); toast('Link copied');
     }
     if (kind === 'img') {
-      // pass a promise so Safari keeps the click's permission while the image draws
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': personCanvas(p).then(canvasBlob) })]);
-      toast('Image copied');
+      if (!window.ClipboardItem || !navigator.clipboard?.write) throw new Error('no image clipboard');
+      // hand over the promise itself, without awaiting first, so the click's permission is still fresh
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': imgBlob(p) })]);
+      toast('Image copied, paste it anywhere');
     }
     if (kind === 'dl') {
-      const url = URL.createObjectURL(await canvasBlob(await personCanvas(p)));
+      const url = URL.createObjectURL(await imgBlob(p));
       const a = Object.assign(document.createElement('a'), { href: url, download: fileName(p) });
       document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(url), 5000);
       toast('Image saved');
     }
     if (kind === 'card') {
-      // phones: open the share sheet with the image; desktop: copy the image (or save it if copying isn't allowed)
-      const blob = personCanvas(p).then(canvasBlob);
-      const file = new File([await blob], fileName(p), { type: 'image/png' });
-      if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: `${p.name} · TSA results`, text: personText(p) });
-      } else {
-        try {
-          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
-          toast('Card copied, paste it anywhere');
-        } catch { return share('dl'); }
+      if (!mobileShare()) {
+        try { return await share('img', true); } catch { return share('dl'); }
       }
+      // share only the picture: with text attached, the sheet's "Copy" copies the text instead of the image
+      const file = cardImg?.key === p.key && cardImg.file || new File([await imgBlob(p)], fileName(p), { type: 'image/png' });
+      if (navigator.canShare({ files: [file] })) await navigator.share({ files: [file] });
+      else return share('dl');
     }
     if (kind === 'native') {
       const file = new File([await canvasBlob(await personCanvas(p))], fileName(p), { type: 'image/png' });
@@ -1338,6 +1344,7 @@ async function share(kind) {
       await navigator.share(data);
     }
   } catch (err) {
+    if (rethrow) throw err;
     if (err?.name !== 'AbortError') toast(kind === 'img' ? "Couldn't copy the image here, try Save image" : "Couldn't do that in this browser");
   }
 }
