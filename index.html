@@ -111,51 +111,20 @@
   }
 
   /* ---------- Placements ---------- */
-  .p1 { --medal: linear-gradient(120deg, #fbe58a 0%, #e9b824 38%, #fff4b8 50%, #e0a91a 62%, #c98f0c 100%); --medal-ink: #4a3300; }
-  .p2 { --medal: linear-gradient(120deg, #f4f6f8 0%, #c4cad2 38%, #ffffff 50%, #b9c0c9 62%, #98a0aa 100%); --medal-ink: #2f3640; }
-  .p3 { --medal: linear-gradient(120deg, #f2be92 0%, #c9793c 38%, #f8d3b0 50%, #bf6f33 62%, #9a5421 100%); --medal-ink: #4a2208; }
-  .p4 {
-    --medal: radial-gradient(circle at 20% 30%, rgba(255,255,255,.25) 0 1.5px, transparent 2px) 0 0 / 11px 13px,
-             radial-gradient(circle at 70% 60%, rgba(0,0,0,.18) 0 1.5px, transparent 2px) 0 0 / 17px 15px,
-             linear-gradient(135deg, #bdb9b0 0%, #9a968d 45%, #b1ada4 70%, #8b877e 100%);
-    --medal-ink: #2a2824;
-  }
-  .p5 {
-    --medal: repeating-linear-gradient(96deg, rgba(90,50,15,.0) 0 7px, rgba(90,50,15,.22) 7px 9px, rgba(90,50,15,0) 9px 15px, rgba(255,230,190,.18) 15px 16px),
-             linear-gradient(180deg, #d29d63 0%, #b97f45 55%, #c48c52 100%);
-    --medal-ink: #3a2007;
-  }
-  .team.place {
-    position: relative; overflow: hidden; background: var(--medal); color: #141414;
-    border-bottom: 2px solid var(--ink); grid-template-columns: 52px 1fr;
-  }
-  .team.place .tno {
-    padding: 10px 0 0 12px; color: var(--medal-ink); font: 900 26px/1 Archivo, sans-serif; font-variation-settings: "wdth" 75;
-    letter-spacing: -.03em;
-  }
-  .team.place .tno sup { font: 800 10px "JetBrains Mono", monospace; letter-spacing: .02em; vertical-align: top; margin-left: 1px; }
-  .team.place .tmeta { color: var(--medal-ink); opacity: .85; }
-  .team.place .names { font-weight: 700; }
+  /* flat fills in the board's paper-and-ink style */
+  .p1 { --medal: #f2cf4a; }
+  .p2 { --medal: #d3d6da; }
+  .p3 { --medal: #d99a64; }
+  .p4 { --medal: #b5b1a7; }
+  .p5 { --medal: #c49a6c; }
+  .team.place { background: var(--medal); color: #141414; border-bottom: 2px solid var(--ink); }
+  .team.place .tno { color: #141414; }
+  .team.place .tmeta { color: rgba(20,20,20,.7); }
   .team.place .names mark { background: #fff; }
   .pl-tag { background: #141414; color: #fff; padding: 1px 5px; font-weight: 800; }
-  .ext { color: var(--medal-ink); font-weight: 800; }
-  /* light sweep across medal rows */
-  .team.place::after, .m-team.place header::after {
-    content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(105deg, transparent 35%, rgba(255,255,255,.55) 50%, transparent 65%);
-    transform: translateX(-120%); animation: sheen 5s ease-in-out infinite;
-  }
-  .p2::after { animation-delay: .4s !important; }
-  .p3::after { animation-delay: .8s !important; }
-  .p4::after, .p5::after { opacity: .5; animation-delay: 1.2s !important; }
-  @keyframes sheen { 0%, 55% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
-  @media (prefers-reduced-motion: reduce) { .team.place::after, .m-team.place header::after { animation: none; display: none; } }
-
-  .m-team.place { border-width: 3px; }
-  .m-team.place header { position: relative; overflow: hidden; background: var(--medal); color: #141414; }
-  .m-team.place header b { color: var(--medal-ink); font-family: Archivo, sans-serif; font-weight: 900; font-size: 26px; font-variation-settings: "wdth" 75; }
-  .m-team.place header b sup { font: 800 11px "JetBrains Mono", monospace; vertical-align: top; }
-  .m-team.place header span { color: var(--medal-ink); }
+  .ext { font-weight: 800; }
+  .m-team.place header { background: var(--medal); color: #141414; }
+  .m-team.place header span { color: #141414; }
 
   /* ---------- Controls ---------- */
   .controls {
@@ -880,7 +849,7 @@ function renderBoard() {
       <div class="teams">
         ${e.shown.map(t => `
           <div class="team${t.place ? ` place p${t.place}` : ''}">
-            <div class="tno">${t.place ? `${t.place}<sup>${ordinal(t.place)}</sup>` : pad(e.teams.indexOf(t) + 1)}</div>
+            <div class="tno">${t.place ? `${t.place}${ordinal(t.place).toUpperCase()}` : pad(e.teams.indexOf(t) + 1)}</div>
             <div class="team-body">
               <div class="tmeta">${t.place ? `<span class="pl-tag">${t.place}${ordinal(t.place)} place</span>` : ''}${t.extra ? '<span class="ext">Not on sign-up sheet</span>' : `${t.members.length === 1 ? 'Solo' : t.members.length + ' members'}${sizeWarn(e, t)}`}${newTeams.has(t.key) ? '<span class="fresh">New</span>' : ''}</div>
               <div class="names">${t.members.map(m => `<span>${markHit(m, q)}</span>`).join('')}</div>
@@ -948,7 +917,7 @@ function renderModal() {
     : `<b>Within limit</b><p>${teams.length} of ${spots(limit)} filled, so no tiebreaker is needed.</p>`;
   $('mGrid').innerHTML = !teams.length ? '<div class="m-empty" style="grid-column:1/-1">No teams yet</div>' : (e?.rows || teams).map(t => `
     <section class="m-team${t.place ? ` place p${t.place}` : ''}">
-      <header><b>${t.place ? `${t.place}<sup>${ordinal(t.place)}</sup>` : `T${pad(teams.indexOf(t) + 1)}`}</b><span>${newTeams.has(t.key) ? '<i class="fresh">New</i>' : ''}${t.extra ? 'Not on sign-up sheet' : `${sizeWarn(ev, t)}${t.place ? `${t.place}${ordinal(t.place)} place · ` : ''}${t.members.length === 1 ? 'Solo' : t.members.length + ' members'}`}</span></header>
+      <header><b>${t.place ? `${t.place}${ordinal(t.place).toUpperCase()}` : `T${pad(teams.indexOf(t) + 1)}`}</b><span>${newTeams.has(t.key) ? '<i class="fresh">New</i>' : ''}${t.extra ? 'Not on sign-up sheet' : `${sizeWarn(ev, t)}${t.place ? `${t.place}${ordinal(t.place)} place · ` : ''}${t.members.length === 1 ? 'Solo' : t.members.length + ' members'}`}</span></header>
       <ol>${t.members.map(m => `<li>${markHit(m, q)}</li>`).join('')}</ol>
     </section>`).join('');
 }
