@@ -254,6 +254,8 @@
     font: 700 13px "JetBrains Mono", monospace; color: var(--ink-3); padding: 13px 0 0 14px;
   }
   .team-body { padding: 12px 14px 13px 0; min-width: 0; }
+  .team:not(.place) { grid-template-columns: 14px 1fr; }
+  .team:not(.place) .team-body { grid-column: 2; }
   .tmeta { font: 600 11px "JetBrains Mono", monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 6px; display: flex; gap: 8px; align-items: center; }
   .fresh { background: var(--signal); color: #fff; padding: 1px 5px; font-style: normal; }
   body:has(dialog[open]) { overflow: hidden; }
@@ -320,7 +322,7 @@
   .m-body { flex: 1; overflow-y: auto; padding: 26px; scrollbar-width: thin; scrollbar-color: var(--ink) transparent; }
   .m-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; align-items: stretch; }
   .m-team { background: var(--card); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--shadow); }
-  .m-team header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid var(--ink); padding: 10px 14px; }
+  .m-team header { display: flex; justify-content: space-between; gap: 10px; min-height: 44px; align-items: center; border-bottom: 2px solid var(--ink); padding: 10px 14px; }
   .m-team header b { font: 800 22px/1 "JetBrains Mono", monospace; letter-spacing: -.04em; }
   .m-team header span { font: 600 11px "JetBrains Mono", monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); display: flex; gap: 8px; align-items: center; }
   .m-team ol { list-style: none; margin: 0; padding: 4px 0; counter-reset: m; }
@@ -868,7 +870,7 @@ function renderBoard() {
       <div class="teams">
         ${e.shown.map(t => `
           <div class="team${t.place ? ` place p${t.place}` : ''}">
-            <div class="tno">${t.place ? `${t.place}${ordinal(t.place).toUpperCase()}` : pad(e.rows.indexOf(t) + 1)}</div>
+            ${t.place ? `<div class="tno">${t.place}${ordinal(t.place).toUpperCase()}</div>` : ''}
             <div class="team-body">
               <div class="tmeta">${t.extra ? '<span class="ext">Not on sign-up sheet</span>' : `${t.members.length === 1 ? 'Solo' : t.members.length + ' members'}${sizeWarn(e, t)}`}${newTeams.has(t.key) ? '<span class="fresh">New</span>' : ''}</div>
               <div class="names">${t.members.map(m => `<span>${markHit(m, q)}</span>`).join('')}</div>
@@ -936,7 +938,7 @@ function renderModal() {
     : `<b>Within limit</b><p>${teams.length} of ${spots(limit)} filled, so no tiebreaker is needed.</p>`;
   $('mGrid').innerHTML = !teams.length ? '<div class="m-empty" style="grid-column:1/-1">No teams yet</div>' : (e?.rows || teams).map(t => `
     <section class="m-team${t.place ? ` place p${t.place}` : ''}">
-      <header><b>${t.place ? `${t.place}${ordinal(t.place).toUpperCase()}` : pad((e?.rows || teams).indexOf(t) + 1)}</b><span>${newTeams.has(t.key) ? '<i class="fresh">New</i>' : ''}${t.extra ? 'Not on sign-up sheet' : `${sizeWarn(ev, t)}${t.members.length === 1 ? 'Solo' : t.members.length + ' members'}`}</span></header>
+      <header>${t.place ? `<b>${t.place}${ordinal(t.place).toUpperCase()}</b>` : ''}<span>${newTeams.has(t.key) ? '<i class="fresh">New</i>' : ''}${t.extra ? 'Not on sign-up sheet' : `${sizeWarn(ev, t)}${t.members.length === 1 ? 'Solo' : t.members.length + ' members'}`}</span></header>
       <ol>${t.members.map(m => `<li>${markHit(m, q)}</li>`).join('')}</ol>
     </section>`).join('');
 }
