@@ -145,6 +145,65 @@
   @media (prefers-reduced-motion: reduce) { .team.place::after, .m-team.place header::after { display: none; } }
   .ext { color: var(--signal); font-weight: 800; }
 
+  /* ---------- Student finder ---------- */
+  .filters { align-items: center; }
+  .finder {
+    position: relative; margin-left: auto; display: flex; align-items: center; gap: 8px; padding: 0 10px;
+    border: 2px solid var(--ink); background: var(--card); box-shadow: 3px 3px 0 var(--shadow); width: 250px;
+  }
+  .finder input {
+    flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink);
+    font: 600 14px Archivo, sans-serif; padding: 9px 0;
+  }
+  .finder input::placeholder { color: var(--ink-3); }
+  .finder:focus-within { box-shadow: 3px 3px 0 var(--signal); }
+  .finder ul {
+    position: absolute; top: calc(100% + 6px); left: -2px; right: -2px; z-index: 30; margin: 0; padding: 0; list-style: none;
+    background: var(--card); border: 2px solid var(--ink); box-shadow: 5px 5px 0 var(--shadow); max-height: 340px; overflow-y: auto;
+  }
+  .finder ul[hidden] { display: none; }
+  .finder li { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; padding: 9px 12px; cursor: pointer; border-bottom: 1px solid var(--rule); font-weight: 600; font-size: 14.5px; }
+  .finder li:last-child { border-bottom: 0; }
+  .finder li small { font: 600 11px "JetBrains Mono", monospace; color: var(--ink-2); white-space: nowrap; }
+  .finder li.on { background: var(--ink); color: var(--paper); }
+  .finder li.on small { color: var(--paper); }
+  .finder li mark { background: var(--hilite); color: inherit; padding: 0 1px; }
+  .finder li.on mark { color: #141414; }
+  .finder .none { cursor: default; color: var(--ink-2); font: 600 12px "JetBrains Mono", monospace; text-transform: uppercase; }
+
+  /* clickable names */
+  .pname {
+    border: 0; padding: 0; margin: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-align: left;
+    white-space: nowrap; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; text-decoration-thickness: 2px;
+  }
+  .pname:hover, .pname:focus-visible { text-decoration-color: var(--signal); outline: 0; }
+
+  /* ---------- Student card ---------- */
+  dialog.pmodal { width: min(720px, calc(100vw - 32px)); height: auto; max-height: calc(100dvh - 48px); }
+  .p-stats { grid-template-columns: repeat(4, 1fr); }
+  .p-stats .rk { background: var(--ink); color: var(--paper); }
+  .p-stats .rk span { color: var(--paper); opacity: .8; }
+  .p-list { list-style: none; margin: 0; padding: 0; border: 2px solid var(--ink); background: var(--card); }
+  .p-list .team:last-child { border-bottom: 0; }
+  .pev {
+    border: 0; padding: 0; background: none; color: inherit; cursor: pointer; text-align: left;
+    font: 800 17px/1.2 Archivo, sans-serif; text-transform: uppercase; font-variation-settings: "wdth" 88;
+  }
+  .pev:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .p-with { margin-top: 4px; font-size: 14px; color: var(--ink-2); line-height: 1.4; }
+  .p-list .team-body { padding-top: 12px; }
+  .p-note { margin: 12px 0 0; font: 600 11px "JetBrains Mono", monospace; letter-spacing: .04em; color: var(--ink-2); }
+  .p-share { display: flex; flex-wrap: wrap; align-items: stretch; border-top: 2px solid var(--ink); background: var(--card); flex-shrink: 0; }
+  .p-share button {
+    border: 0; border-right: 2px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; padding: 13px 16px;
+    font: 800 11.5px "JetBrains Mono", monospace; letter-spacing: .06em; text-transform: uppercase;
+  }
+  .p-share button[hidden] { display: none; }
+  .p-share button:hover { background: var(--ink); color: var(--paper); }
+  .p-share button:first-child { background: var(--signal); color: #fff; }
+  .p-share button:first-child:hover { filter: brightness(1.1); }
+  .p-toast { align-self: center; padding: 0 14px; font: 700 11.5px "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: .06em; color: var(--signal); }
+
   /* ---------- Controls ---------- */
   .controls {
     position: sticky; top: 0; z-index: 10; background: var(--paper);
@@ -351,6 +410,16 @@
     .m-grid { grid-template-columns: 1fr; gap: 14px; }
     .m-alert { padding: 10px 16px; }
     .m-alert p { font-size: 14px; }
+    dialog.pmodal { width: 100vw; max-height: none; height: 100dvh; }
+    .pmodal .m-body { padding: 16px; }
+    .p-stats { grid-template-columns: repeat(2, 1fr); }
+    .p-stats div:nth-child(3) { border-left: 0; }
+    .p-stats div:nth-child(n+3) { border-top: 2px solid var(--ink); }
+    .p-share { position: sticky; bottom: 0; }
+    .p-share button { flex: 1 1 33%; padding: 13px 8px; border-bottom: 2px solid var(--ink); }
+    .p-toast { flex-basis: 100%; padding: 8px 14px; text-align: center; }
+    .p-toast:empty { display: none; }
+    .finder { width: 100%; margin-left: 0; }
   }
 
   @media (max-width: 760px) {
@@ -447,6 +516,11 @@
     <button class="flt" data-f="competitive" type="button"><span><i class="lvl c"></i>Competitive <small>over state limit</small></span><b id="fCompetitive">--</b></button>
     <button class="flt" data-f="contested" type="button"><span><i class="lvl m"></i>Contested <small>within limit</small></span><b id="fContested">--</b></button>
     <button class="flt" data-f="uncontested" type="button"><span><i class="lvl"></i>Uncontested <small>1 team</small></span><b id="fUncontested">--</b></button>
+    <div class="finder" id="finder">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+      <input id="pq" type="search" placeholder="Find a student" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="pqList" aria-label="Find a student">
+      <ul id="pqList" role="listbox" hidden></ul>
+    </div>
   </div>
   <div class="disclaimer" id="disc" hidden>
     <b>Heads up</b>
@@ -468,6 +542,26 @@
   <div class="m-stats" id="mStats"></div>
   <div class="m-alert" id="mAlert"></div>
   <div class="m-body"><div class="m-grid" id="mGrid"></div></div>
+</dialog>
+
+<dialog class="modal pmodal" id="pmodal" aria-labelledby="pName">
+  <div class="m-head">
+    <div class="m-title"><div class="idx" id="pIdx"></div><h2 id="pName"></h2></div>
+    <button class="m-close" id="pClose" type="button" aria-label="Close">×</button>
+  </div>
+  <div class="m-stats p-stats" id="pStats"></div>
+  <div class="m-body">
+    <ol class="p-list" id="pList"></ol>
+    <p class="p-note">Points: 1st = 4 · 2nd = 3 · 3rd = 2 · 4th = 1 · 5th = 0.5</p>
+  </div>
+  <div class="p-share">
+    <button type="button" data-share="text">Copy text</button>
+    <button type="button" data-share="img">Copy image</button>
+    <button type="button" data-share="dl">Save image</button>
+    <button type="button" data-share="native" hidden>Share</button>
+    <button type="button" data-share="link">Copy link</button>
+    <span class="p-toast" id="pToast" role="status"></span>
+  </div>
 </dialog>
 
 <script>
@@ -778,6 +872,7 @@ async function load(manual = false) {
       e.size = sizeOf(info);
       e.rows = withPlaces(e);
     }
+    buildPeople();
     const keys = new Set(events.flatMap(e => e.teams.map(t => t.key)));
     if (seenTeams) for (const k of keys) if (!seenTeams.has(k)) newTeams.add(k);
     seenTeams = keys;
@@ -807,6 +902,8 @@ function markHit(name, q) {
 function render() {
   renderBoard();
   if (openKey) renderModal();
+  if (personKey) renderPerson();
+  if (!routed) { routed = true; routeFromHash(); }
 }
 
 // Orange note on a team whose size falls outside the event's min/max
@@ -873,7 +970,7 @@ function renderBoard() {
             ${t.place ? `<div class="tno">${t.place}${ordinal(t.place).toUpperCase()}</div>` : ''}
             <div class="team-body">
               <div class="tmeta">${t.extra ? '<span class="ext">Not on sign-up sheet</span>' : `${t.members.length === 1 ? 'Solo' : t.members.length + ' members'}${sizeWarn(e, t)}`}${newTeams.has(t.key) ? '<span class="fresh">New</span>' : ''}</div>
-              <div class="names">${t.members.map(m => `<span>${markHit(m, q)}</span>`).join('')}</div>
+              <div class="names">${t.members.map(m => nameBtn(m, q)).join('')}</div>
             </div>
           </div>`).join('')}
       </div>
@@ -939,9 +1036,290 @@ function renderModal() {
   $('mGrid').innerHTML = !teams.length ? '<div class="m-empty" style="grid-column:1/-1">No teams yet</div>' : (e?.rows || teams).map(t => `
     <section class="m-team${t.place ? ` place p${t.place}` : ''}">
       <header>${t.place ? `<b>${t.place}${ordinal(t.place).toUpperCase()}</b>` : ''}<span>${newTeams.has(t.key) ? '<i class="fresh">New</i>' : ''}${t.extra ? 'Not on sign-up sheet' : `${sizeWarn(ev, t)}${t.members.length === 1 ? 'Solo' : t.members.length + ' members'}`}</span></header>
-      <ol>${t.members.map(m => `<li>${markHit(m, q)}</li>`).join('')}</ol>
+      <ol>${t.members.map(m => `<li>${nameBtn(m, q)}</li>`).join('')}</ol>
     </section>`).join('');
 }
+
+// ---------- Students ----------
+const POINTS = { 1: 4, 2: 3, 3: 2, 4: 1, 5: 0.5 };
+const MEDAL = { 1: '#e9b824', 2: '#a7adb5', 3: '#c97b3f', 4: '#8e8a81', 5: '#a8743f' };
+const EMOJI = { 1: '🥇', 2: '🥈', 3: '🥉', 4: '4️⃣', 5: '5️⃣' };
+const pkey = s => norm(s).replace(/[^a-z ]/g, '').replace(/ +/g, ' ').trim();
+const slug = k => k.replace(/ /g, '-');
+const fmtPts = n => (Math.round(n * 10) / 10).toString();
+const placeLabel = n => n + ordinal(n).toUpperCase();
+const evTitle = e => NATIONAL_KEYS.get(e.mk)?.n || e.name;
+let people = new Map();   // pkey -> { key, name, entries: [{ e, t, place }], points, rank }
+let rankedCount = 0;
+let personKey = null;
+let routed = false;
+
+const nameBtn = (m, q) => `<button class="pname" type="button" data-p="${esc(pkey(m))}" title="See ${esc(clean(m))}'s card">${markHit(m, q)}</button>`;
+
+function buildPeople() {
+  people = new Map();
+  for (const e of events) {
+    for (const t of e.rows) {
+      for (const m of t.members) {
+        const k = pkey(m);
+        if (!k) continue;
+        if (!people.has(k)) people.set(k, { key: k, name: clean(m), entries: [], points: 0, rank: null });
+        const p = people.get(k);
+        if (p.entries.some(x => x.e === e)) continue;   // same person listed twice in one event
+        p.entries.push({ e, t, place: t.place || 0 });
+        p.points += POINTS[t.place] || 0;
+      }
+    }
+  }
+  // Competition ranking: ties share a rank, students with no points aren't ranked
+  const ranked = [...people.values()].filter(p => p.points > 0).sort((a, b) => b.points - a.points);
+  ranked.forEach((p, i) => { p.rank = i && p.points === ranked[i - 1].points ? ranked[i - 1].rank : i + 1; });
+  rankedCount = ranked.length;
+  for (const p of people.values()) {
+    p.entries.sort((a, b) => (a.place || 99) - (b.place || 99) || evTitle(a.e).localeCompare(evTitle(b.e)));
+  }
+}
+
+const siteUrl = () => location.protocol.startsWith('http') ? location.origin + location.pathname : '';
+const personUrl = p => siteUrl() && `${siteUrl()}#student=${slug(p.key)}`;
+
+function openPerson(key) {
+  if (!people.has(key)) return;
+  personKey = key;
+  if ($('modal').open) $('modal').close();
+  renderPerson();
+  if (!$('pmodal').open) $('pmodal').showModal();
+  $('pmodal').querySelector('.m-body').scrollTop = 0;
+  history.replaceState(null, '', '#student=' + slug(key));
+}
+
+function renderPerson() {
+  const p = people.get(personKey);
+  if (!p) { $('pmodal').close(); return; }
+  const placed = p.entries.filter(x => x.place);
+  const medals = [1, 2, 3, 4, 5].map(n => [n, placed.filter(x => x.place === n).length]).filter(([, c]) => c);
+  $('pIdx').textContent = medals.length ? medals.map(([n, c]) => `${c}× ${placeLabel(n)}`).join(' · ') : 'Student card';
+  $('pName').textContent = p.name;
+  $('pStats').innerHTML = `
+    <div class="rk"><b>${p.rank ? '#' + p.rank : '—'}</b><span>${p.rank ? `Rank of ${rankedCount}` : 'Not ranked'}</span></div>
+    <div><b>${fmtPts(p.points)}</b><span>Points</span></div>
+    <div><b>${placed.length}</b><span>Placements</span></div>
+    <div><b>${pad(p.entries.length)}</b><span>Events</span></div>`;
+  $('pList').innerHTML = p.entries.map(({ e, t, place }) => {
+    const mates = t.members.filter(m => pkey(m) !== p.key);
+    return `<li class="team${place ? ` place p${place}` : ''}">
+      ${place ? `<div class="tno">${placeLabel(place)}</div>` : ''}
+      <div class="team-body">
+        <button class="pev" type="button" data-ev="${esc(e.mk)}">${esc(evTitle(e))}</button>
+        <div class="p-with">${mates.length ? 'With ' + mates.map(m => nameBtn(m, '')).join(', ') : 'Solo'}</div>
+      </div>
+    </li>`;
+  }).join('');
+}
+
+function personText(p) {
+  const lines = [`${p.name} · North Creek TSA tiebreaker results 2026–27`];
+  lines.push(p.rank ? `🏆 Ranked #${p.rank} of ${rankedCount} · ${fmtPts(p.points)} pts` : `📋 ${p.entries.length} event${p.entries.length === 1 ? '' : 's'}`);
+  lines.push('');
+  for (const { e, place } of p.entries) lines.push(`${place ? EMOJI[place] : '▫️'} ${evTitle(e)}`);
+  const url = personUrl(p);
+  if (url) lines.push('', `🔎 See every result: ${url}`);
+  return lines.join('\n');
+}
+
+// ---------- Share image (drawn on a canvas in the board's light style) ----------
+function mix(hex, base, amt) {
+  const h = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16));
+  const a = h(hex), b = h(base);
+  return `rgb(${a.map((v, i) => Math.round(v * amt + b[i] * (1 - amt))).join(',')})`;
+}
+function fit(ctx, text, max) {
+  if (ctx.measureText(text).width <= max) return text;
+  while (text.length > 1 && ctx.measureText(text + '…').width > max) text = text.slice(0, -1);
+  return text.trimEnd() + '…';
+}
+
+async function personCanvas(p) {
+  try { await Promise.all(['900 80px Archivo', '800 34px Archivo', '800 30px "JetBrains Mono"', '600 22px "JetBrains Mono"'].map(f => document.fonts.load(f))); } catch {}
+  const W = 1080, P = 64, ROW = 108, INK = '#141414', PAPER = '#f2eee3', CARD = '#fbf9f3', SIG = '#ff4f00';
+  const H = P + 44 + 120 + 36 + 150 + 40 + Math.max(1, p.entries.length) * ROW + 40 + 96 + P;
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const c = cv.getContext('2d');
+  c.fillStyle = PAPER; c.fillRect(0, 0, W, H);
+  c.textBaseline = 'alphabetic';
+
+  let y = P;
+  c.fillStyle = '#4a4740'; c.font = '700 24px "JetBrains Mono", monospace';
+  c.fillText('NORTH CREEK TSA · TIEBREAKER RESULTS 2026–27', P, y + 24);
+  y += 44;
+
+  // Name, shrunk to fit one line
+  let size = 104;
+  c.fillStyle = INK;
+  do { c.font = `900 ${size}px Archivo, sans-serif`; size -= 4; } while (size > 52 && c.measureText(p.name.toUpperCase()).width > W - 2 * P);
+  c.fillText(fit(c, p.name.toUpperCase(), W - 2 * P), P, y + 100);
+  y += 120 + 36;
+
+  // Stat boxes
+  const placed = p.entries.filter(x => x.place).length;
+  const stats = [[p.rank ? '#' + p.rank : '—', p.rank ? `RANK OF ${rankedCount}` : 'NOT RANKED'], [fmtPts(p.points), 'POINTS'], [String(placed), 'PLACEMENTS'], [String(p.entries.length), 'EVENTS']];
+  const bw = (W - 2 * P) / 4;
+  c.fillStyle = INK; c.fillRect(P + 10, y + 10, W - 2 * P, 150);
+  stats.forEach(([big, small], i) => {
+    const x = P + i * bw;
+    c.fillStyle = i === 0 ? INK : CARD; c.fillRect(x, y, bw, 150);
+    c.fillStyle = i === 0 ? PAPER : INK;
+    c.font = '800 64px "JetBrains Mono", monospace'; c.fillText(big, x + 24, y + 84);
+    c.font = '700 20px "JetBrains Mono", monospace'; c.fillText(small, x + 24, y + 124);
+  });
+  c.strokeStyle = INK; c.lineWidth = 4;
+  c.strokeRect(P, y, W - 2 * P, 150);
+  for (let i = 1; i < 4; i++) { c.beginPath(); c.moveTo(P + i * bw, y); c.lineTo(P + i * bw, y + 150); c.stroke(); }
+  y += 150 + 40;
+
+  // Event rows
+  const listH = Math.max(1, p.entries.length) * ROW;
+  c.fillStyle = INK; c.fillRect(P + 10, y + 10, W - 2 * P, listH);
+  c.fillStyle = CARD; c.fillRect(P, y, W - 2 * P, listH);
+  p.entries.forEach(({ e, t, place }, i) => {
+    const ry = y + i * ROW;
+    if (place) {
+      c.fillStyle = mix(MEDAL[place], CARD, .22); c.fillRect(P, ry, W - 2 * P, ROW);
+      c.fillStyle = MEDAL[place]; c.fillRect(P, ry, 12, ROW);
+      c.fillStyle = INK; c.font = '800 32px "JetBrains Mono", monospace'; c.fillText(placeLabel(place), P + 34, ry + 66);
+    }
+    const tx = P + (place ? 140 : 34);
+    c.fillStyle = INK; c.font = '800 34px Archivo, sans-serif';
+    c.fillText(fit(c, evTitle(e).toUpperCase(), W - P - tx - 24), tx, ry + 50);
+    const mates = t.members.filter(m => pkey(m) !== p.key);
+    c.fillStyle = '#4a4740'; c.font = '600 22px "JetBrains Mono", monospace';
+    c.fillText(fit(c, mates.length ? 'with ' + mates.join(', ') : 'solo', W - P - tx - 24), tx, ry + 84);
+    if (i) { c.fillStyle = INK; c.fillRect(P, ry - 1, W - 2 * P, 2); }
+  });
+  c.strokeStyle = INK; c.lineWidth = 4; c.strokeRect(P, y, W - 2 * P, listH);
+  y += listH + 40;
+
+  // Footer promo
+  c.fillStyle = SIG; c.fillRect(P, y, W - 2 * P, 96);
+  c.strokeRect(P, y, W - 2 * P, 96);
+  c.fillStyle = '#fff'; c.font = '800 28px "JetBrains Mono", monospace';
+  const host = siteUrl().replace(/^https?:\/\//, '').replace(/\/$/, '');
+  c.fillText(fit(c, host ? `SEE EVERY RESULT → ${host.toUpperCase()}` : 'NORTH CREEK TSA TIEBREAKERS', W - 2 * P - 56), P + 28, y + 58);
+  return cv;
+}
+const canvasBlob = cv => new Promise(r => cv.toBlob(r, 'image/png'));
+const fileName = p => `${p.name} - TSA results.png`;
+
+let toastTimer;
+function toast(msg) {
+  $('pToast').textContent = msg;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $('pToast').textContent = ''; }, 2500);
+}
+
+async function share(kind) {
+  const p = people.get(personKey);
+  if (!p) return;
+  try {
+    if (kind === 'text') { await navigator.clipboard.writeText(personText(p)); toast('Text copied'); }
+    if (kind === 'link') {
+      const url = personUrl(p);
+      if (!url) return toast('Links work on the hosted site');
+      await navigator.clipboard.writeText(url); toast('Link copied');
+    }
+    if (kind === 'img') {
+      // pass a promise so Safari keeps the click's permission while the image draws
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': personCanvas(p).then(canvasBlob) })]);
+      toast('Image copied');
+    }
+    if (kind === 'dl') {
+      const url = URL.createObjectURL(await canvasBlob(await personCanvas(p)));
+      const a = Object.assign(document.createElement('a'), { href: url, download: fileName(p) });
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+      toast('Image saved');
+    }
+    if (kind === 'native') {
+      const file = new File([await canvasBlob(await personCanvas(p))], fileName(p), { type: 'image/png' });
+      const data = { title: `${p.name} · TSA results`, text: personText(p) };
+      if (navigator.canShare?.({ files: [file] })) data.files = [file];
+      else if (personUrl(p)) data.url = personUrl(p);
+      await navigator.share(data);
+    }
+  } catch (err) {
+    if (err?.name !== 'AbortError') toast(kind === 'img' ? "Couldn't copy the image here, try Save image" : "Couldn't do that in this browser");
+  }
+}
+
+function routeFromHash() {
+  const m = location.hash.match(/^#student=(.+)$/);
+  if (m) openPerson(decodeURIComponent(m[1]).replace(/-/g, ' '));
+}
+
+// ---------- Student finder ----------
+let finderHits = [], finderOn = 0;
+function renderFinder() {
+  const q = pkey($('pq').value);
+  const list = $('pqList');
+  if (!q) { list.hidden = true; $('pq').setAttribute('aria-expanded', 'false'); return; }
+  finderHits = [...people.values()]
+    .filter(p => p.key.includes(q))
+    .sort((a, b) => (b.key.startsWith(q) || b.key.includes(' ' + q)) - (a.key.startsWith(q) || a.key.includes(' ' + q)) || b.points - a.points || a.name.localeCompare(b.name))
+    .slice(0, 8);
+  finderOn = Math.min(finderOn, Math.max(0, finderHits.length - 1));
+  list.innerHTML = finderHits.length
+    ? finderHits.map((p, i) => `<li role="option" id="pq-${i}" data-p="${esc(p.key)}" class="${i === finderOn ? 'on' : ''}" aria-selected="${i === finderOn}">
+        <span>${markHit(p.name, norm($('pq').value))}</span><small>${p.rank ? `#${p.rank} · ${fmtPts(p.points)} pts` : `${p.entries.length} event${p.entries.length === 1 ? '' : 's'}`}</small></li>`).join('')
+    : '<li class="none">No students match</li>';
+  list.hidden = false;
+  $('pq').setAttribute('aria-expanded', 'true');
+  $('pq').setAttribute('aria-activedescendant', finderHits.length ? 'pq-' + finderOn : '');
+}
+function pickFinder(key) {
+  $('pq').value = '';
+  $('pqList').hidden = true;
+  $('pq').setAttribute('aria-expanded', 'false');
+  openPerson(key);
+}
+$('pq').addEventListener('input', () => { finderOn = 0; renderFinder(); });
+$('pq').addEventListener('focus', renderFinder);
+$('pq').addEventListener('blur', () => setTimeout(() => { $('pqList').hidden = true; $('pq').setAttribute('aria-expanded', 'false'); }, 120));
+$('pq').addEventListener('keydown', ev => {
+  if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+    ev.preventDefault();
+    if (!finderHits.length) return;
+    finderOn = (finderOn + (ev.key === 'ArrowDown' ? 1 : -1) + finderHits.length) % finderHits.length;
+    renderFinder();
+    $('pqList').querySelector('.on')?.scrollIntoView({ block: 'nearest' });
+  } else if (ev.key === 'Enter') {
+    ev.preventDefault();
+    if (finderHits[finderOn]) pickFinder(finderHits[finderOn].key);
+  } else if (ev.key === 'Escape') {
+    $('pq').value = ''; renderFinder();
+  }
+});
+$('pqList').addEventListener('mousedown', ev => {
+  const li = ev.target.closest('li[data-p]');
+  if (li) { ev.preventDefault(); pickFinder(li.dataset.p); }
+});
+
+// Names anywhere open the student card; event names on the card open the event
+document.addEventListener('click', ev => {
+  const n = ev.target.closest('.pname');
+  if (n) { ev.stopPropagation(); openPerson(n.dataset.p); return; }
+  const e = ev.target.closest('.pev');
+  if (e) { $('pmodal').close(); openModal(e.dataset.ev); }
+});
+$('pClose').addEventListener('click', () => $('pmodal').close());
+$('pmodal').addEventListener('click', ev => { if (ev.target === $('pmodal')) $('pmodal').close(); });
+$('pmodal').addEventListener('close', () => {
+  personKey = null;
+  if (location.hash.startsWith('#student=')) history.replaceState(null, '', location.pathname + location.search);
+});
+for (const b of document.querySelectorAll('[data-share]')) b.addEventListener('click', () => share(b.dataset.share));
+if (navigator.share) document.querySelector('[data-share="native"]').hidden = false;
+window.addEventListener('hashchange', routeFromHash);
 
 $('board').addEventListener('click', ev => {
   if (!ev.target.closest('[data-open]')) return;
