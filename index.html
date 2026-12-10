@@ -178,57 +178,61 @@
   }
   .pname:hover, .pname:focus-visible { text-decoration-color: var(--signal); outline: 0; }
 
-  /* ---------- Student card (a shareable card, not a panel) ---------- */
+  /* ---------- Student card (same ink-and-paper style as the event cards) ---------- */
   dialog.pcard {
-    width: min(740px, calc(100vw - 24px)); max-width: none; max-height: calc(100dvh - 24px); padding: 0; border: 0;
-    background: transparent; overflow: visible; color: #141414;
+    width: min(520px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 48px); padding: 0;
+    border: 2px solid var(--ink); background: var(--card); color: var(--ink); box-shadow: 8px 8px 0 var(--shadow); overflow: hidden;
   }
-  dialog.pcard[open] { animation: rise .2s ease-out; }
-  dialog.pcard::backdrop { background: rgba(10,10,10,.6); backdrop-filter: blur(2px); }
-  @keyframes rise { from { transform: translateY(12px) scale(.98); opacity: 0; } }
-  .pc {
-    --bg: #f2eee3; --mute: rgba(20,20,20,.62); --line: rgba(20,20,20,.18);
-    position: relative; background: var(--bg); border-radius: 26px; padding: 30px 40px 34px;
-    box-shadow: 0 24px 60px rgba(0,0,0,.35); max-height: calc(100dvh - 24px); overflow-y: auto;
+  dialog.pcard[open] { display: flex; flex-direction: column; animation: pop .16s ease-out; }
+  dialog.pcard::backdrop { background: rgba(10,10,10,.55); backdrop-filter: grayscale(1); }
+  .pc { display: flex; flex-direction: column; min-height: 0; flex: 1; outline: 0; }
+  .pc-scroll { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--ink) transparent; }
+  .pc-head { display: grid; grid-template-columns: 1fr auto; border-bottom: 2px solid var(--ink); }
+  .pc-title { padding: 14px 18px 14px; min-width: 0; }
+  .pc-title .idx { display: flex; flex-wrap: wrap; gap: 4px 10px; text-transform: uppercase; }
+  .pc-title h2 {
+    margin: 6px 0 0; font-weight: 900; text-transform: uppercase; font-variation-settings: "wdth" 90;
+    font-size: clamp(24px, 6vw, 32px); line-height: .95; letter-spacing: -.02em; overflow-wrap: anywhere;
   }
-  .pc.b1 { --bg: #f4d23f; } .pc.b2 { --bg: #d7dbe0; } .pc.b3 { --bg: #e8ad7e; } .pc.b4 { --bg: #c6c2b8; } .pc.b5 { --bg: #d6aa76; }
-  .pc-top { display: flex; justify-content: space-between; align-items: center; gap: 16px; font-weight: 800; }
-  .pc-brand { font: 900 17px Archivo, sans-serif; letter-spacing: -.01em; }
-  .pc-brand span { font-weight: 600; }
-  .pc-medals { display: flex; gap: 14px; font: 800 12px "JetBrains Mono", monospace; letter-spacing: .04em; }
-  .pc-rank { font: 900 18px Archivo, sans-serif; white-space: nowrap; }
-  .pc-close {
-    position: absolute; top: -12px; right: -12px; width: 36px; height: 36px; border-radius: 50%; border: 0; cursor: pointer;
-    background: #141414; color: #fff; font: 400 22px/1 "JetBrains Mono", monospace; box-shadow: 0 4px 12px rgba(0,0,0,.3);
+  .pc-head .m-close { width: 56px; font-size: 28px; }
+  .pc-stats { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 2px solid var(--ink); }
+  .pc-stats div { padding: 10px 14px 9px; border-left: 2px solid var(--ink); min-width: 0; }
+  .pc-stats div:first-child { border-left: 0; }
+  .pc-stats b { display: block; font: 800 22px/1 "JetBrains Mono", monospace; letter-spacing: -.04em; white-space: nowrap; }
+  .pc-stats span { display: block; margin-top: 4px; font: 700 10px "JetBrains Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
+  .pc-stats .rk { background: var(--ink); color: var(--paper); }
+  .pc-stats .rk span { color: var(--paper); opacity: .75; }
+  .pc-sec { padding: 14px 18px 16px; border-bottom: 2px solid var(--ink); }
+  .pc-label { display: flex; justify-content: space-between; gap: 10px; font: 800 10.5px "JetBrains Mono", monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
+  .pc-label b { color: var(--signal); }
+  .pc-bars { position: relative; display: flex; align-items: flex-end; gap: 2px; height: 64px; margin-top: 22px; border-bottom: 2px solid var(--ink); }
+  .pc-bars i { flex: 1; background: var(--rule); min-height: 2px; }
+  .pc-bars i.me { background: var(--signal); }
+  .pc-you { position: absolute; bottom: 0; top: -4px; width: 0; border-left: 2px dashed var(--signal); transform: translateX(-1px); }
+  .pc-you b { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); background: var(--signal); color: #fff; padding: 1px 5px; font: 800 9.5px "JetBrains Mono", monospace; letter-spacing: .1em; }
+  .pc-axis { display: flex; justify-content: space-between; margin-top: 5px; font: 600 10px "JetBrains Mono", monospace; color: var(--ink-3); }
+  .pc-ev { list-style: none; margin: 0; padding: 0; }
+  .pc-ev li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 18px; border-bottom: 1px solid var(--rule); }
+  .pc-ev li:last-child { border-bottom: 0; }
+  .pc-ev li.place { background: color-mix(in srgb, var(--medal) 20%, var(--card)); box-shadow: inset 5px 0 0 var(--medal); }
+  .pc-ev .pev {
+    border: 0; padding: 0; background: none; color: inherit; cursor: pointer; text-align: left;
+    font: 750 14.5px/1.25 Archivo, sans-serif; font-variation-settings: "wdth" 92; text-transform: uppercase;
   }
-  .pc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 26px; }
-  .pc-label { font: 800 14px Archivo, sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--mute); }
-  .pc-name { margin: 6px 0 0; font: 900 26px/1.05 Archivo, sans-serif; font-variation-settings: "wdth" 90; text-transform: uppercase; }
-  .pc-big { font: 900 clamp(96px, 17vw, 150px)/.82 Archivo, sans-serif; font-variation-settings: "wdth" 112; letter-spacing: -.05em; margin: 18px 0 0; }
-  .pc-big small { font-size: .32em; letter-spacing: -.01em; margin-left: 6px; }
-  .pc-pill { display: inline-block; margin-top: 16px; background: #141414; color: var(--bg); border-radius: 999px; padding: 7px 14px; font: 900 13px "JetBrains Mono", monospace; letter-spacing: .1em; text-transform: uppercase; }
-  .pc-hist { margin-top: 26px; }
-  .pc-bars { position: relative; display: flex; align-items: flex-end; gap: 3px; height: 96px; margin-top: 12px; }
-  .pc-bars i { flex: 1; background: rgba(20,20,20,.3); min-height: 2px; }
-  .pc-bars i.me { background: #141414; }
-  .pc-you { position: absolute; bottom: 0; top: -6px; width: 2px; background: #141414; transform: translateX(-1px); }
-  .pc-you b { position: absolute; top: -20px; left: 50%; transform: translateX(-50%); background: #141414; color: var(--bg); border-radius: 5px; padding: 2px 7px; font: 900 10px "JetBrains Mono", monospace; letter-spacing: .1em; }
-  .pc-axis { display: flex; justify-content: space-between; margin-top: 8px; font: 800 11px "JetBrains Mono", monospace; color: var(--mute); }
-  .pc-ev { list-style: none; margin: 10px 0 0; padding: 0; }
-  .pc-ev li { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); }
-  .pc-ev .pev { font: 700 15px/1.3 Archivo, sans-serif; text-transform: none; font-variation-settings: "wdth" 100; }
-  .pc-ev em { font: 900 17px Archivo, sans-serif; font-style: normal; white-space: nowrap; }
-  .pc-ev em.none { color: var(--mute); font-weight: 700; }
-  .pc-pts { font: 700 11px "JetBrains Mono", monospace; color: var(--mute); margin-top: 12px; }
-  .pc-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 28px; }
-  .pc-btn {
-    border-radius: 999px; padding: 13px 24px; cursor: pointer; font: 900 13px "JetBrains Mono", monospace; letter-spacing: .12em; text-transform: uppercase;
-    background: #141414; color: var(--bg); border: 2px solid #141414;
+  .pc-ev .pev:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: var(--signal); }
+  .pc-ev em { font: 800 13px "JetBrains Mono", monospace; font-style: normal; white-space: nowrap; }
+  .pc-ev em.none { color: var(--ink-3); font-weight: 600; }
+  .pc-pts { padding: 9px 18px; border-top: 2px solid var(--ink); font: 600 10px "JetBrains Mono", monospace; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); }
+  .pc-actions { display: flex; flex-wrap: wrap; border-top: 2px solid var(--ink); flex-shrink: 0; }
+  .pc-actions button {
+    flex: 1 1 auto; border: 0; border-left: 2px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; padding: 12px 10px;
+    font: 800 11px "JetBrains Mono", monospace; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
   }
-  .pc-btn.ghost { background: transparent; color: #141414; }
-  .pc-btn:hover { transform: translateY(-1px); }
-  .pc-link { border: 0; background: none; padding: 4px 2px; cursor: pointer; color: #141414; font: 700 12px "JetBrains Mono", monospace; text-decoration: underline; text-underline-offset: 3px; }
-  .p-toast { font: 800 12px "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: .06em; }
+  .pc-actions button:first-child { border-left: 0; background: var(--signal); color: #fff; }
+  .pc-actions button:first-child:hover { filter: brightness(1.1); }
+  .pc-actions button:not(:first-child):hover { background: var(--ink); color: var(--paper); }
+  .p-toast { flex-basis: 100%; padding: 7px 14px; border-top: 2px solid var(--ink); text-align: center; font: 800 11px "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: .06em; color: var(--signal); }
+  .p-toast:empty { display: none; }
 
   /* ---------- Controls ---------- */
   .controls {
@@ -436,11 +440,13 @@
     .m-grid { grid-template-columns: 1fr; gap: 14px; }
     .m-alert { padding: 10px 16px; }
     .m-alert p { font-size: 14px; }
-    .pc { padding: 24px 22px 26px; border-radius: 22px; }
-    .pc-grid { grid-template-columns: 1fr; gap: 26px; margin-top: 20px; }
-    .pc-medals { display: none; }
-    .pc-close { top: 8px; right: 8px; }
-    .pc-top { padding-right: 36px; }
+    dialog.pcard { width: calc(100vw - 20px); max-height: calc(100dvh - 20px); box-shadow: 5px 5px 0 var(--shadow); }
+    .pc-stats div { padding: 9px 10px 8px; }
+    .pc-stats b { font-size: 18px; }
+    .pc-stats span { font-size: 9px; letter-spacing: .05em; }
+    .pc-actions button { flex-basis: 50%; }
+    .pc-actions button:nth-child(3) { border-left: 0; }
+    .pc-actions button:nth-child(n+3) { border-top: 2px solid var(--ink); }
     .finder { width: 100%; margin-left: 0; }
   }
 
@@ -567,7 +573,7 @@
 </dialog>
 
 <dialog class="pcard" id="pmodal" aria-labelledby="pName">
-  <div class="pc" id="pCard"></div>
+  <div class="pc" id="pCard" tabindex="-1"></div>
 </dialog>
 
 <script>
@@ -1094,8 +1100,8 @@ function openPerson(key) {
   personKey = key;
   if ($('modal').open) $('modal').close();
   renderPerson();
-  if (!$('pmodal').open) $('pmodal').showModal();
-  $('pmodal').querySelector('.m-body').scrollTop = 0;
+  if (!$('pmodal').open) { $('pmodal').showModal(); $('pCard').focus(); }
+  $('pmodal').querySelector('.pc-scroll').scrollTop = 0;
   history.replaceState(null, '', '#student=' + slug(key));
 }
 
@@ -1114,44 +1120,42 @@ const best = p => Math.min(...p.entries.map(x => x.place || 99));
 function renderPerson() {
   const p = people.get(personKey);
   if (!p) { $('pmodal').close(); return; }
-  const b = best(p), bins = histogram(), peak = Math.max(...bins), me = p.points > 0 ? binOf(p.points) : -1;
+  const bins = histogram(), peak = Math.max(...bins), me = p.points > 0 ? binOf(p.points) : -1;
   const counts = [1, 2, 3, 4, 5].map(n => [n, p.entries.filter(x => x.place === n).length]).filter(([, c]) => c);
-  $('pCard').className = 'pc' + (b < 99 ? ' b' + b : '');
+  const placed = p.entries.filter(x => x.place).length;
   $('pCard').innerHTML = `
-    <button class="pc-close" id="pClose" type="button" aria-label="Close">×</button>
-    <div class="pc-top">
-      <div class="pc-brand">North Creek <span>TSA</span></div>
-      <div class="pc-medals">${counts.map(([n, c]) => `<span>${placeLabel(n)} ×${c}</span>`).join('')}</div>
-      <div class="pc-rank">${p.rank ? 'No. ' + p.rank : 'Unranked'}</div>
+    <div class="pc-head">
+      <div class="pc-title">
+        <div class="idx"><span>North Creek TSA · Student</span>${counts.map(([n, c]) => `<span>${placeLabel(n)} ×${c}</span>`).join('')}</div>
+        <h2 id="pName">${esc(p.name)}</h2>
+      </div>
+      <button class="m-close" id="pClose" type="button" aria-label="Close">×</button>
     </div>
-    <div class="pc-grid">
-      <div>
-        <div class="pc-label">Points</div>
-        <h2 class="pc-name" id="pName">${esc(p.name)}</h2>
-        <div class="pc-big">${fmtPts(p.points)}<small>pts</small></div>
-        <span class="pc-pill">${p.rank ? `Top ${topPct(p)}%` : 'No placements'}</span>
-        <div class="pc-hist">
-          <div class="pc-label">How everyone did</div>
-          <div class="pc-bars">
-            ${bins.map((c, i) => `<i class="${i === me ? 'me' : ''}" style="height:${Math.max(2, c / peak * 100)}%"></i>`).join('')}
-            ${me >= 0 ? `<span class="pc-you" style="left:${(me + .5) / bins.length * 100}%"><b>YOU</b></span>` : ''}
-          </div>
-          <div class="pc-axis"><span>1 pt</span><span>${Math.ceil(bins.length / 2)} pts</span><span>${bins.length} pts</span></div>
+    <div class="pc-scroll">
+      <div class="pc-stats">
+        <div class="rk"><b>${p.rank ? '#' + p.rank : '—'}</b><span>${p.rank ? 'of ' + rankedCount : 'Unranked'}</span></div>
+        <div><b>${fmtPts(p.points)}</b><span>Points</span></div>
+        <div><b>${p.rank ? topPct(p) + '%' : '—'}</b><span>Top</span></div>
+        <div><b>${placed}/${p.entries.length}</b><span>Placed</span></div>
+      </div>
+      <div class="pc-sec">
+        <div class="pc-label"><span>Points, everyone</span>${me >= 0 ? `<b>You: ${fmtPts(p.points)} pts</b>` : ''}</div>
+        <div class="pc-bars">
+          ${bins.map((c, i) => `<i class="${i === me ? 'me' : ''}" style="height:${Math.max(3, c / peak * 100)}%"></i>`).join('')}
+          ${me >= 0 ? `<span class="pc-you" style="left:${(me + .5) / bins.length * 100}%"><b>YOU</b></span>` : ''}
         </div>
+        <div class="pc-axis"><span>1 pt</span><span>${Math.ceil(bins.length / 2)} pts</span><span>${bins.length} pts</span></div>
       </div>
-      <div>
-        <div class="pc-label">Events</div>
-        <ul class="pc-ev">${p.entries.map(({ e, place }) => `
-          <li><button class="pev" type="button" data-ev="${esc(e.mk)}">${esc(evTitle(e))}</button><em class="${place ? '' : 'none'}">${place ? placeLabel(place) : '—'}</em></li>`).join('')}
-        </ul>
-        <div class="pc-pts">1st 4 · 2nd 3 · 3rd 2 · 4th 1 · 5th 0.5 pts</div>
-      </div>
+      <ul class="pc-ev">${p.entries.map(({ e, place }) => `
+        <li class="${place ? 'place p' + place : ''}"><button class="pev" type="button" data-ev="${esc(e.mk)}">${esc(evTitle(e))}</button><em class="${place ? '' : 'none'}">${place ? placeLabel(place) : '—'}</em></li>`).join('')}
+      </ul>
+      <div class="pc-pts">Points: 1st 4 · 2nd 3 · 3rd 2 · 4th 1 · 5th 0.5</div>
     </div>
     <div class="pc-actions">
-      <button class="pc-btn" type="button" data-share="card">Share card</button>
-      <button class="pc-btn ghost" type="button" data-share="text">Copy text</button>
-      <button class="pc-link" type="button" data-share="dl">Save image</button>
-      <button class="pc-link" type="button" data-share="link">Copy link</button>
+      <button type="button" data-share="card">Share card</button>
+      <button type="button" data-share="text">Copy text</button>
+      <button type="button" data-share="dl">Save image</button>
+      <button type="button" data-share="link">Copy link</button>
       <span class="p-toast" id="pToast" role="status"></span>
     </div>`;
 }
@@ -1166,8 +1170,12 @@ function personText(p) {
   return lines.join('\n');
 }
 
-// ---------- Share image: the same card, drawn on a canvas ----------
-const CARD_BG = { 1: '#f4d23f', 2: '#d7dbe0', 3: '#e8ad7e', 4: '#c6c2b8', 5: '#d6aa76', 99: '#f2eee3' };
+// ---------- Share image: the same card, drawn on a canvas (always the light theme) ----------
+function mix(hex, base, amt) {
+  const h = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16));
+  const a = h(hex), b = h(base);
+  return `rgb(${a.map((v, i) => Math.round(v * amt + b[i] * (1 - amt))).join(',')})`;
+}
 function fit(ctx, text, max) {
   if (ctx.measureText(text).width <= max) return text;
   while (text.length > 1 && ctx.measureText(text + '…').width > max) text = text.slice(0, -1);
@@ -1185,79 +1193,95 @@ function wrap(ctx, text, max, lines = 2) {
 }
 
 async function personCanvas(p) {
-  try { await Promise.all(['900 150px Archivo', '700 15px Archivo', '800 12px "JetBrains Mono"'].map(f => document.fonts.load(f))); } catch {}
-  const S = 2, W = 740, PX = 40, COL = 330, RX = PX + COL + 40, RW = W - RX - PX, INK = '#141414';
-  const MUTE = 'rgba(20,20,20,.62)', bg = CARD_BG[best(p)] || CARD_BG[99];
+  try { await Promise.all(['900 32px Archivo', '700 15px Archivo', '800 22px "JetBrains Mono"', '600 10px "JetBrains Mono"'].map(f => document.fonts.load(f))); } catch {}
+  const S = 2, M = 24, SH = 8, CW = 520, W = M * 2 + CW + SH, X = M, PX = 18;
+  const INK = '#141414', INK2 = '#4a4740', INK3 = '#6f6a5e', RULE = '#d9d3c4', PAPER = '#f2eee3', CARD = '#fbf9f3', SIG = '#ff4f00';
+  const EVF = '750 14.5px Archivo, sans-serif', LH = 18;
   const m = document.createElement('canvas').getContext('2d');
-  m.font = '700 15px Archivo, sans-serif';
-  const rows = p.entries.map(x => ({ ...x, lines: wrap(m, evTitle(x.e), RW - 70) }));
-  const listH = rows.reduce((h, r) => h + 24 + r.lines.length * 19, 0);
-  const H = Math.max(500, 118 + listH + 120);
+  m.font = EVF;
+  const rows = p.entries.map(x => ({ ...x, lines: wrap(m, evTitle(x.e).toUpperCase(), CW - PX * 2 - 64) }));
+  const HEAD = 84, STATS = 58, HIST = 128, FOOT = 34;
+  const rowH = r => 20 + r.lines.length * LH;
+  const listH = rows.reduce((h, r) => h + rowH(r), 0);
+  const CH = HEAD + STATS + HIST + listH + FOOT, H = M * 2 + CH + SH;
 
   const cv = document.createElement('canvas');
   cv.width = W * S; cv.height = H * S;
   const c = cv.getContext('2d');
   c.scale(S, S);
-  c.fillStyle = bg; c.beginPath(); c.roundRect(0, 0, W, H, 26); c.fill();
+  c.fillStyle = PAPER; c.fillRect(0, 0, W, H);
+  c.fillStyle = INK; c.fillRect(X + SH, M + SH, CW, CH);
+  c.fillStyle = CARD; c.fillRect(X, M, CW, CH);
   const txt = (t, x, y, font, color = INK, align = 'left') => { c.font = font; c.fillStyle = color; c.textAlign = align; c.fillText(t, x, y); };
+  const hline = (y, color = INK, w = 2) => { c.fillStyle = color; c.fillRect(X, y - w / 2, CW, w); };
+  let y = M;
 
-  // top row
-  txt('North Creek', PX, 52, '900 17px Archivo, sans-serif');
-  txt('TSA', PX + c.measureText('North Creek ').width, 52, '600 17px Archivo, sans-serif');
-  txt(p.rank ? 'No. ' + p.rank : 'Unranked', W - PX, 52, '900 18px Archivo, sans-serif', INK, 'right');
+  // header: kicker + name
   const counts = [1, 2, 3, 4, 5].map(n => [n, p.entries.filter(x => x.place === n).length]).filter(([, k]) => k);
-  txt(counts.map(([n, k]) => `${placeLabel(n)} ×${k}`).join('   '), W / 2, 51, '800 12px "JetBrains Mono", monospace', INK, 'center');
+  txt(['NORTH CREEK TSA · STUDENT', ...counts.map(([n, k]) => `${placeLabel(n)} ×${k}`)].join('   '), X + PX, y + 26, '600 11px "JetBrains Mono", monospace', INK2);
+  let size = 32;
+  do { c.font = `900 ${size}px Archivo, sans-serif`; size -= 2; } while (size > 20 && c.measureText(p.name.toUpperCase()).width > CW - PX * 2);
+  txt(fit(c, p.name.toUpperCase(), CW - PX * 2), X + PX, y + 64, c.font);
+  y += HEAD; hline(y);
 
-  // left column
-  txt('POINTS', PX, 104, '800 14px Archivo, sans-serif', MUTE);
-  c.font = '900 26px Archivo, sans-serif';
-  txt(fit(c, p.name.toUpperCase(), COL), PX, 134, '900 26px Archivo, sans-serif');
-  const big = fmtPts(p.points);
-  let size = 150;
-  do { c.font = `900 ${size}px Archivo, sans-serif`; size -= 6; } while (c.measureText(big).width > COL - 70 && size > 60);
-  txt(big, PX - 4, 256, c.font);
-  const bw = c.measureText(big).width;
-  txt('pts', PX + bw + 6, 256, '900 46px Archivo, sans-serif');
-  // pill
-  const pill = p.rank ? `TOP ${topPct(p)}%` : 'NO PLACEMENTS';
-  c.font = '900 13px "JetBrains Mono", monospace';
-  const pw = c.measureText(pill).width + 32;
-  c.fillStyle = INK; c.beginPath(); c.roundRect(PX, 276, pw, 32, 16); c.fill();
-  txt(pill, PX + 16, 297, c.font, bg);
+  // stats
+  const placed = p.entries.filter(x => x.place).length;
+  const stats = [[p.rank ? '#' + p.rank : '—', p.rank ? 'OF ' + rankedCount : 'UNRANKED'], [fmtPts(p.points), 'POINTS'], [p.rank ? topPct(p) + '%' : '—', 'TOP'], [`${placed}/${p.entries.length}`, 'PLACED']];
+  const sw = CW / 4;
+  c.fillStyle = INK; c.fillRect(X, y, sw, STATS);
+  stats.forEach(([big, small], i) => {
+    const sx = X + i * sw;
+    txt(big, sx + 14, y + 30, '800 22px "JetBrains Mono", monospace', i ? INK : PAPER);
+    txt(small, sx + 14, y + 46, '700 10px "JetBrains Mono", monospace', i ? INK2 : 'rgba(242,238,227,.75)');
+    if (i) { c.fillStyle = INK; c.fillRect(sx - 1, y, 2, STATS); }
+  });
+  y += STATS; hline(y);
+
   // histogram
-  txt('HOW EVERYONE DID', PX, 352, '800 14px Archivo, sans-serif', MUTE);
   const bins = histogram(), peak = Math.max(...bins), me = p.points > 0 ? binOf(p.points) : -1;
-  const hx = PX, hy = 378, hh = 96, gap = 3, barW = (COL - gap * (bins.length - 1)) / bins.length;
+  txt('POINTS, EVERYONE', X + PX, y + 24, '800 10.5px "JetBrains Mono", monospace', INK2);
+  if (me >= 0) txt(`YOU: ${fmtPts(p.points)} PTS`, X + CW - PX, y + 24, '800 10.5px "JetBrains Mono", monospace', SIG, 'right');
+  const hx = X + PX, hw = CW - PX * 2, hy = y + 54, hh = 50, gap = 2, bw = (hw - gap * (bins.length - 1)) / bins.length;
   bins.forEach((k, i) => {
     const h = Math.max(2, k / peak * hh);
-    c.fillStyle = i === me ? INK : 'rgba(20,20,20,.3)';
-    c.fillRect(hx + i * (barW + gap), hy + hh - h, barW, h);
+    c.fillStyle = i === me ? SIG : RULE;
+    c.fillRect(hx + i * (bw + gap), hy + hh - h, bw, h);
   });
+  c.fillStyle = INK; c.fillRect(hx, hy + hh, hw, 2);
   if (me >= 0) {
-    const x = hx + me * (barW + gap) + barW / 2;
-    c.fillStyle = INK; c.fillRect(x - 1, hy - 6, 2, hh + 6);
-    c.beginPath(); c.roundRect(x - 20, hy - 26, 40, 18, 5); c.fill();
-    txt('YOU', x, hy - 13, '900 10px "JetBrains Mono", monospace', bg, 'center');
+    const mx = hx + me * (bw + gap) + bw / 2;
+    c.fillStyle = SIG;
+    for (let d = hy - 4; d < hy + hh; d += 6) c.fillRect(mx - 1, d, 2, 3);
+    c.fillRect(mx - 16, hy - 20, 32, 15);
+    txt('YOU', mx, hy - 9, '800 9.5px "JetBrains Mono", monospace', '#fff', 'center');
   }
-  c.font = '800 11px "JetBrains Mono", monospace';
-  txt('1 pt', hx, hy + hh + 20, c.font, MUTE);
-  txt(`${Math.ceil(bins.length / 2)} pts`, hx + COL / 2, hy + hh + 20, c.font, MUTE, 'center');
-  txt(`${bins.length} pts`, hx + COL, hy + hh + 20, c.font, MUTE, 'right');
+  c.font = '600 10px "JetBrains Mono", monospace';
+  txt('1 pt', hx, hy + hh + 16, c.font, INK3);
+  txt(`${Math.ceil(bins.length / 2)} pts`, hx + hw / 2, hy + hh + 16, c.font, INK3, 'center');
+  txt(`${bins.length} pts`, hx + hw, hy + hh + 16, c.font, INK3, 'right');
+  y += HIST; hline(y);
 
-  // right column: events
-  txt('EVENTS', RX, 104, '800 14px Archivo, sans-serif', MUTE);
-  let y = 118;
-  for (const r of rows) {
-    const h = 24 + r.lines.length * 19;
-    r.lines.forEach((l, i) => txt(l, RX, y + 28 + i * 19, '700 15px Archivo, sans-serif'));
-    txt(r.place ? placeLabel(r.place) : '—', RX + RW, y + 29, `${r.place ? 900 : 700} 17px Archivo, sans-serif`, r.place ? INK : MUTE, 'right');
+  // events
+  rows.forEach((r, i) => {
+    const h = rowH(r);
+    if (r.place) {
+      c.fillStyle = mix(MEDAL[r.place], CARD, .2); c.fillRect(X, y, CW, h);
+      c.fillStyle = MEDAL[r.place]; c.fillRect(X, y, 5, h);
+    }
+    const ty = y + h / 2 - (r.lines.length - 1) * LH / 2 + 5;
+    r.lines.forEach((l, j) => txt(l, X + PX, ty + j * LH, EVF));
+    txt(r.place ? placeLabel(r.place) : '—', X + CW - PX, y + h / 2 + 5, `${r.place ? 800 : 600} 13px "JetBrains Mono", monospace`, r.place ? INK : INK3, 'right');
     y += h;
-    c.fillStyle = 'rgba(20,20,20,.18)'; c.fillRect(RX, y, RW, 1);
-  }
+    if (i < rows.length - 1) hline(y, RULE, 1);
+  });
+  hline(y);
 
   // footer: where to see everyone else
   const host = siteUrl().replace(/^https?:\/\//, '').replace(/\/$/, '');
-  txt(host ? `See every result at ${host}` : 'North Creek TSA tiebreaker results 2026–27', PX, H - 32, '800 12px "JetBrains Mono", monospace', MUTE);
+  c.fillStyle = SIG; c.fillRect(X, y + 1, CW, FOOT - 1);
+  c.font = '800 11px "JetBrains Mono", monospace';
+  txt(fit(c, host ? `SEE EVERY RESULT → ${host.toUpperCase()}` : 'NORTH CREEK TSA TIEBREAKERS 2026–27', CW - PX * 2), X + PX, y + 22, c.font, '#fff');
+  c.strokeStyle = INK; c.lineWidth = 2; c.strokeRect(X + 1, M + 1, CW - 2, CH - 2);
   c.textAlign = 'left';
   return cv;
 }
