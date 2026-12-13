@@ -2,415 +2,350 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#0c0b14">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>North Creek TSA Prestate Results</title>
-<meta name="description" content="North Creek TSA prestate results: every placing team, ranked in finishing order, synced live from the results sheet.">
-<link rel="preconnect" href="https://api.fontshare.com" crossorigin>
-<link rel="preconnect" href="https://cdn.fontshare.com" crossorigin>
-<link rel="preload" href="assets/riverfront.jpg" as="image">
-<link href="https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&f[]=general-sans@400,500,600&display=swap" rel="stylesheet">
+<meta name="description" content="North Creek TSA prestate results: every placing team, event by event, synced live from the results sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
   @view-transition { navigation: auto; }
-
   :root {
-    --label: #fff;
-    --label-2: rgba(240, 238, 250, .78);
-    --label-3: rgba(232, 230, 245, .62);
-    --hair: rgba(255, 255, 255, .14);
-    --hair-strong: rgba(255, 255, 255, .24);
-    --glass: rgba(22, 19, 34, .46);
-    --glass-thick: rgba(16, 14, 26, .58);
-    --glass-thin: rgba(255, 255, 255, .07);
-    --fill: rgba(255, 255, 255, .065);
-    --fill-hover: rgba(255, 255, 255, .11);
-    --accent: #f3b8ff;
-    --warm: #ffb36b;
-    --gold-1: #ffe7a3; --gold-2: #e8b440; --gold-ink: #3a2700;
-    --silver-1: #f4f6fa; --silver-2: #aeb9c8; --silver-ink: #1c2330;
-    --bronze-1: #f8caa6; --bronze-2: #c47a4c; --bronze-ink: #3a1a07;
-
-    /* concentric radii: outer = inner + padding */
-    --pad-card: 10px;
-    --r-row: 18px;
-    --r-card: calc(var(--r-row) + var(--pad-card));
-    --pad-row: 8px;
-    --r-badge: calc(var(--r-row) - var(--pad-row));
-
-    --display: "Clash Display", "Avenir Next", system-ui, sans-serif;
-    --text: "General Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
-    --ease: cubic-bezier(.22, 1, .36, 1);
-    --ease-press: cubic-bezier(.3, .7, .4, 1);
-    --gap: clamp(14px, 1.6vw, 22px);
-    --side: clamp(16px, 4vw, 56px);
+    --paper: #f2eee3;
+    --card: #fbf9f3;
+    --ink: #141414;
+    --ink-2: #4a4740;
+    --ink-3: #6f6a5e;
+    --rule: #d9d3c4;
+    --signal: #ff4f00;
+    --hilite: #ffe14d;
+    --shadow: var(--ink);
+    --gold: #e9b824;
+    --silver: #a7adb5;
+    --bronze: #c97b3f;
+    --tint: 13%;
+    --ctl-h: 56px;
   }
-
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #121211;
+      --card: #1b1a18;
+      --ink: #efeadc;
+      --ink-2: #bdb7a8;
+      --ink-3: #958f81;
+      --rule: #34322d;
+      --signal: #ff5a14;
+      --hilite: #c9a800;
+      --shadow: #ff5a14;
+      --tint: 11%;
+    }
+  }
   * { box-sizing: border-box; }
-  html { background: #0c0b14; -webkit-text-size-adjust: 100%; scroll-padding-top: 150px; }
+  html { background: var(--paper); scroll-padding-top: calc(var(--ctl-h) + 60px); }
   body {
-    margin: 0; min-height: 100vh; min-height: 100dvh;
-    font: 500 15px/1.5 var(--text); color: var(--label);
-    -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
-    font-variant-numeric: tabular-nums;
+    margin: 0; background: var(--paper); color: var(--ink);
+    font-family: Archivo, system-ui, sans-serif; font-variation-settings: "wdth" 100;
+    -webkit-font-smoothing: antialiased;
   }
-  button, input { font: inherit; color: inherit; }
-  button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
-  ::selection { background: rgba(243, 184, 255, .4); }
+  ::selection { background: var(--hilite); color: #141414; }
+  :focus-visible { outline: 3px solid var(--signal); outline-offset: 2px; }
+  .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  :focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+  .wrap { max-width: 1280px; margin: 0 auto; padding: 0 20px; }
+  button { font: inherit; color: inherit; }
 
-  /* ---------- Backdrop: the photo, blurred, with light left to bleed through ---------- */
-  .scene { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: #0c0b14; }
-  .scene img {
-    position: absolute; inset: -6%; width: 112%; height: 112%; object-fit: cover; object-position: 38% 55%;
-    filter: blur(26px) saturate(1.35) brightness(.9);
-    transform: translateZ(0);
-  }
-  .scene::after {
-    content: ""; position: absolute; inset: 0;
-    background:
-      radial-gradient(120% 70% at 20% 0%, rgba(12, 11, 20, .15), rgba(12, 11, 20, .55) 70%),
-      linear-gradient(180deg, rgba(10, 9, 18, .25) 0%, rgba(10, 9, 18, .5) 55%, rgba(10, 9, 18, .72) 100%);
-  }
+  .p1 { --medal: var(--gold); }
+  .p2 { --medal: var(--silver); }
+  .p3 { --medal: var(--bronze); }
 
-  /* scroll edge: content softens under the floating chrome instead of hitting a hard line */
-  .edge {
-    position: fixed; inset: 0 0 auto; height: 132px; z-index: 30; pointer-events: none;
-    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-    -webkit-mask-image: linear-gradient(#000 45%, transparent); mask-image: linear-gradient(#000 45%, transparent);
-    background: linear-gradient(rgba(12, 11, 20, .45), transparent);
-  }
+  /* ---------- Top bar (same as the tiebreakers page) ---------- */
+  .topbar { border-bottom: 2px solid var(--ink); }
+  .topbar .wrap { display: flex; justify-content: space-between; align-items: center; height: 44px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
+  .live { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; }
+  .blip { width: 9px; height: 9px; background: var(--signal); animation: blink 1.4s steps(2, start) infinite; }
+  .blip.err, .blip.wait { background: var(--ink-3); animation: none; }
+  @keyframes blink { to { visibility: hidden; } }
+  .tabs { display: flex; border: 2px solid var(--ink); }
+  .tabs a { padding: 5px 12px; color: var(--ink); text-decoration: none; font-weight: 800; letter-spacing: .06em; }
+  .tabs a + a { border-left: 2px solid var(--ink); }
+  .tabs a[aria-current] { background: var(--ink); color: var(--paper); }
+  .tabs a:not([aria-current]):hover { background: var(--hilite); color: #141414; }
 
-  .page { max-width: 1480px; margin: 0 auto; padding: 0 var(--side) calc(64px + env(safe-area-inset-bottom)); }
-
-  /* ---------- Glass material ---------- */
-  .glass {
-    background: var(--glass);
-    -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%);
-    border: 1px solid var(--hair);
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, .16),
-      inset 0 0 0 .5px rgba(255, 255, 255, .04),
-      0 18px 48px -18px rgba(0, 0, 0, .55);
-  }
-
-  /* ---------- Top bar ---------- */
-  .bar {
-    position: sticky; top: max(12px, env(safe-area-inset-top)); z-index: 40;
-    margin: 12px auto 0; height: 56px; padding: 6px; border-radius: 999px;
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
-    background: var(--glass-thick);
-  }
-  .brand { display: flex; align-items: center; gap: 10px; padding-left: 12px; min-width: 0; }
-  .brand-mark {
-    width: 30px; height: 30px; border-radius: 50%; flex: none;
-    background: conic-gradient(from 210deg, var(--accent), var(--warm), #fff2, var(--accent));
-    box-shadow: inset 0 0 0 1px rgba(255,255,255,.35);
-  }
-  .brand b { font: 600 15px/1 var(--display); letter-spacing: .01em; white-space: nowrap; }
-
-  .tabs { position: relative; display: flex; padding: 4px; border-radius: 999px; background: rgba(0, 0, 0, .28); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
-  .tabs a {
-    position: relative; z-index: 1; padding: 0 18px; height: 36px; display: grid; place-items: center;
-    border-radius: 999px; color: var(--label-2); text-decoration: none; font-weight: 600; font-size: 14px; letter-spacing: .01em;
-    transition: color .25s var(--ease), background-color .25s var(--ease), transform .12s var(--ease-press);
-  }
-  .tabs a:hover { color: #fff; background: rgba(255,255,255,.06); }
-  .tabs a:active { transform: scale(.96); }
-  .tabs a[aria-current] { color: #14111d; background: #fff; box-shadow: 0 4px 14px -4px rgba(0,0,0,.45); }
-
-  .sync { display: flex; align-items: center; gap: 6px; }
-  .status { display: flex; align-items: center; gap: 8px; color: var(--label-2); font-size: 13px; font-weight: 500; white-space: nowrap; padding-right: 4px; }
-  .pulse { position: relative; width: 8px; height: 8px; border-radius: 50%; background: #5ef0a0; flex: none; }
-  .pulse::after { content: ""; position: absolute; inset: -4px; border-radius: 50%; border: 1.5px solid #5ef0a0; opacity: 0; animation: ping 2.6s var(--ease) infinite; }
-  .pulse.err { background: #ff7a7a; } .pulse.err::after { display: none; }
-  .pulse.wait { background: var(--label-3); } .pulse.wait::after { display: none; }
-  @keyframes ping { 0% { transform: scale(.4); opacity: .9; } 70%, 100% { transform: scale(1.5); opacity: 0; } }
-  .icon-btn {
-    width: 44px; height: 44px; border-radius: 50%; border: 0; display: grid; place-items: center;
-    background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08);
-    transition: background-color .2s var(--ease), transform .12s var(--ease-press);
-  }
-  .icon-btn:hover { background: rgba(255,255,255,.14); }
-  .icon-btn:active { transform: scale(.92); }
-  .icon-btn svg { transition: transform .6s var(--ease); }
-  .icon-btn.busy svg { animation: spin .9s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-
-  /* ---------- Hero ---------- */
-  .hero { position: relative; padding: clamp(48px, 9vw, 120px) 0 clamp(28px, 4vw, 48px); display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 36px 48px; }
-  .hero-copy { flex: 1 1 520px; min-width: 0; }
-  .eyebrow { display: inline-flex; align-items: center; gap: 10px; margin: 0 0 18px; padding: 7px 14px 7px 8px; border-radius: 999px; font-size: 13px; font-weight: 600; letter-spacing: .02em; color: var(--label-2); background: var(--glass-thin); box-shadow: inset 0 0 0 1px var(--hair); }
-  .eyebrow i { font-style: normal; color: #14111d; background: linear-gradient(135deg, var(--accent), var(--warm)); padding: 3px 9px; border-radius: 999px; font-size: 12px; letter-spacing: .04em; }
+  /* ---------- Masthead ---------- */
+  .masthead { padding: 44px 0 32px; display: grid; grid-template-columns: 1fr minmax(300px, 380px); gap: 28px 48px; align-items: end; }
   h1 {
-    margin: 0; font: 700 clamp(64px, 13.5vw, 196px)/.86 var(--display); letter-spacing: -.035em;
-    background: linear-gradient(180deg, #fff 30%, #f4dcff 78%, #ffd3b0);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-    filter: drop-shadow(0 6px 30px rgba(0, 0, 0, .25));
-    padding-bottom: .06em;
+    margin: 0; font-weight: 900; font-variation-settings: "wdth" 112;
+    font-size: clamp(44px, 9vw, 112px); line-height: .86; letter-spacing: -.035em; text-transform: uppercase;
   }
-  .lede { margin: 22px 0 0; max-width: 34rem; font-size: clamp(16px, 1.5vw, 19px); line-height: 1.55; color: var(--label-2); font-weight: 500; }
+  h1 span { color: var(--signal); }
+  .dateline { margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 6px 0; font: 700 12px/1.4 "JetBrains Mono", monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); }
+  .dateline span + span::before { content: "/"; margin: 0 10px; color: var(--ink-3); font-weight: 600; }
+  .dateline b { color: var(--ink); font-weight: 800; }
+  .dateline .pend { color: var(--signal); }
 
-  .stats { flex: 0 1 460px; display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; justify-content: flex-end; }
-  .stat { border-radius: 24px; padding: 16px 20px 15px; min-width: 128px; flex: 1 1 128px; }
-  .stat b { display: block; font: 600 clamp(30px, 3.2vw, 40px)/1 var(--display); letter-spacing: -.02em; }
-  .stat span { display: block; margin-top: 8px; font-size: 13px; font-weight: 600; color: var(--label-2); letter-spacing: .02em; }
-  .stat:nth-child(2) { transform: translateY(-22px); }
-  .stat.top { flex-basis: 100%; display: flex; align-items: center; gap: 14px; padding: 12px 14px; border-radius: 24px; }
-  .stat.top .medal { --r-badge: 14px; }
-  .stat.top div { min-width: 0; }
-  .stat.top b { font-size: 20px; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .stat.top span { margin-top: 3px; }
-  .stat.top button { all: unset; cursor: pointer; border-radius: 6px; }
-  .stat.top button:hover b { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
-  .stat.top button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
-
-  /* ---------- Toolbar ---------- */
-  .tools { position: sticky; top: calc(max(12px, env(safe-area-inset-top)) + 64px); z-index: 35; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: clamp(20px, 3vw, 32px); }
-  .search {
-    position: relative; flex: 1 1 360px; max-width: 560px; height: 52px; border-radius: 999px;
-    display: flex; align-items: center; gap: 10px; padding: 0 8px 0 18px;
-    transition: box-shadow .25s var(--ease), background-color .25s var(--ease);
+  /* most first places */
+  .leaders { border: 2px solid var(--ink); background: var(--card); box-shadow: 5px 5px 0 var(--shadow); }
+  .leaders h2 {
+    margin: 0; padding: 9px 14px; display: flex; justify-content: space-between; gap: 10px;
+    background: var(--ink); color: var(--paper); font: 800 11px "JetBrains Mono", monospace; letter-spacing: .1em; text-transform: uppercase;
   }
-  .search:focus-within { background: rgba(26, 22, 40, .62); box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 0 0 3px rgba(243,184,255,.35), 0 18px 48px -18px rgba(0,0,0,.55); }
-  .search svg { flex: none; color: var(--label-2); }
-  .search input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; outline: none; font-size: 16px; font-weight: 500; }
-  .search input::placeholder { color: var(--label-3); }
+  .leaders h2 button { border: 0; background: none; padding: 0; cursor: pointer; color: inherit; font: inherit; letter-spacing: inherit; text-transform: inherit; opacity: .75; }
+  .leaders h2 button:hover { opacity: 1; text-decoration: underline; text-underline-offset: 3px; }
+  .leaders ol { list-style: none; margin: 0; padding: 0; }
+  .leaders li { display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; align-items: center; padding: 8px 14px; border-bottom: 1px solid var(--rule); }
+  .leaders li:last-child { border-bottom: 0; }
+  .leaders .rk { font: 800 12px "JetBrains Mono", monospace; color: var(--ink-3); }
+  .leaders .pname { font: 700 15px/1.2 Archivo, sans-serif; white-space: normal; }
+  .chips { display: flex; gap: 3px; }
+  .chip { min-width: 24px; height: 22px; padding: 0 5px; display: grid; place-items: center; background: var(--medal, transparent); color: #141414; font: 800 12px "JetBrains Mono", monospace; }
+  .chip.p0 { background: transparent; color: var(--ink-2); border: 1.5px solid var(--ink-3); }
+  .leaders .empty { padding: 14px; font: 600 12px "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); }
+
+  /* ---------- Controls (same bar as the tiebreakers page) ---------- */
+  .controls {
+    position: sticky; top: 0; z-index: 10; background: var(--paper);
+    border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink);
+    display: flex; align-items: stretch; margin-bottom: 28px;
+  }
+  .search { flex: 1; display: flex; align-items: center; gap: 10px; padding: 0 16px; min-width: 0; }
+  .search svg { flex-shrink: 0; }
+  .search input {
+    flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink);
+    font: 600 16px Archivo, sans-serif; padding: 16px 0;
+  }
+  .search input::placeholder { color: var(--ink-3); font-weight: 500; }
   .search input::-webkit-search-cancel-button { display: none; }
-  .clear { width: 36px; height: 36px; flex: none; border: 0; border-radius: 50%; background: rgba(255,255,255,.12); display: grid; place-items: center; transition: opacity .2s, transform .12s var(--ease-press); }
-  .clear:active { transform: scale(.9); }
+  .search:focus-within { box-shadow: inset 0 -3px 0 var(--signal); }
+  .clear { border: 0; background: none; cursor: pointer; padding: 6px; display: grid; place-items: center; color: var(--ink-2); }
+  .clear:hover { color: var(--signal); }
   .clear[hidden] { display: none; }
-  kbd { font: 600 12px/1 var(--text); color: var(--label-3); padding: 5px 8px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--hair); margin-right: 6px; }
-  .search:focus-within kbd, .search.has kbd { display: none; }
-
-  .seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; height: 52px; padding: 5px; border-radius: 999px; }
-  .seg::before {
-    content: ""; position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc(50% - 5px); border-radius: 999px;
-    background: rgba(255,255,255,.95); box-shadow: 0 6px 16px -6px rgba(0,0,0,.5);
-    transition: transform .42s var(--ease);
+  .ctl {
+    border: 0; border-left: 2px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer;
+    font: 700 12px "JetBrains Mono", monospace; letter-spacing: .06em; text-transform: uppercase; padding: 0 18px; white-space: nowrap;
   }
-  .seg[data-view="students"]::before { transform: translateX(100%); }
-  .seg button { position: relative; z-index: 1; border: 0; background: none; padding: 0 20px; border-radius: 999px; font-weight: 600; font-size: 14px; color: var(--label-2); transition: color .3s var(--ease), transform .12s var(--ease-press); white-space: nowrap; }
-  .seg button[aria-pressed="true"] { color: #14111d; }
-  .seg button:active { transform: scale(.96); }
-  .count { margin-left: auto; font-size: 14px; font-weight: 600; color: var(--label-2); padding: 0 6px; text-shadow: 0 1px 12px rgba(0,0,0,.4); }
+  .ctl:hover { background: var(--ink); color: var(--paper); }
+  .ctl[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  .ctl.go { background: var(--signal); color: #fff; }
+  .ctl.go:hover { filter: brightness(1.1); }
+  .ctl.go.busy { opacity: .6; }
 
-  /* ---------- Student matches strip ---------- */
-  .matches { display: flex; flex-wrap: wrap; gap: var(--gap); margin-bottom: var(--gap); }
-  .matches:empty { display: none; }
-  .person { flex: 1 1 300px; max-width: 520px; border-radius: var(--r-card); padding: 16px 18px 14px; animation: rise .5s var(--ease) both; }
-  .person-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-  .person h3 { margin: 0; font: 600 22px/1.15 var(--display); letter-spacing: -.01em; }
-  .person small { flex: none; font-size: 13px; font-weight: 600; color: var(--label-2); }
-  .person ul { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .note { font: 600 12px "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); margin: -10px 0 16px; min-height: 14px; }
+
+  /* ---------- Person summaries (when a search names a student) ---------- */
+  .people { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 16px; margin-bottom: 24px; }
+  .people:empty { display: none; }
+  .person { border: 2px solid var(--ink); background: var(--card); box-shadow: 4px 4px 0 var(--shadow); }
+  .person header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 10px 14px; border-bottom: 2px solid var(--ink); }
+  .person h3 { margin: 0; font-weight: 900; text-transform: uppercase; font-variation-settings: "wdth" 90; font-size: 20px; line-height: 1; letter-spacing: -.01em; }
+  .person header small { font: 700 11px "JetBrains Mono", monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; }
+  .person ul { list-style: none; margin: 0; padding: 0; }
+  .person li { border-bottom: 1px solid var(--rule); }
+  .person li:last-child { border-bottom: 0; }
   .person li button {
-    display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px 0 4px; border: 0; border-radius: 999px;
-    background: var(--fill); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); font-size: 14px; font-weight: 500;
-    transition: background-color .2s var(--ease), transform .12s var(--ease-press);
+    width: 100%; display: grid; grid-template-columns: 44px 1fr; align-items: center; gap: 12px; padding: 0 14px 0 0; border: 0; background: none; cursor: pointer; text-align: left;
+    font: 750 14px/1.25 Archivo, sans-serif; font-variation-settings: "wdth" 92; text-transform: uppercase;
   }
-  .person li button:hover { background: var(--fill-hover); }
-  .person li button:active { transform: scale(.97); }
-  .person .medal { --size: 26px; --r-badge: 999px; font-size: 12px; }
-  .more { align-self: center; color: var(--label-2); font-weight: 600; font-size: 14px; padding: 0 8px; }
+  .person li button:hover span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: var(--signal); }
+  .person li b { align-self: stretch; display: grid; place-items: center; padding: 9px 0; font: 800 13px "JetBrains Mono", monospace; text-transform: none; background: var(--medal, transparent); color: var(--ink); }
+  .person li .p1 b, .person li .p2 b, .person li .p3 b { color: #141414; }
+  .person li span { padding: 9px 0; }
+  .people .more { align-self: center; font: 600 12px "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); }
 
-  /* ---------- Event flow (free-flowing masonry, staggered columns) ---------- */
-  .flow { display: flex; align-items: flex-start; gap: var(--gap); }
-  .col { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: var(--gap); }
-  .flow[data-cols="2"] .col:nth-child(2),
-  .flow[data-cols="3"] .col:nth-child(2),
-  .flow[data-cols="4"] .col:nth-child(2n),
-  .flow[data-cols="5"] .col:nth-child(2n) { padding-top: clamp(28px, 4vw, 64px); }
-  .flow[data-cols="3"] .col:nth-child(3) { padding-top: clamp(12px, 1.6vw, 24px); }
-
-  .ev { border-radius: var(--r-card); padding: var(--pad-card); animation: rise .7s var(--ease) both; animation-delay: calc(min(var(--i, 0), 14) * 35ms); }
-  .settled .ev, .settled .st { animation: none; }
-  .ev.flash, .settled .ev.flash { animation: flash 1.4s var(--ease); }
-  @keyframes rise { from { opacity: 0; transform: translateY(14px) scale(.985); } }
-  @keyframes flash { 0%, 100% { box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 18px 48px -18px rgba(0,0,0,.55); } 25% { box-shadow: inset 0 1px 0 rgba(255,255,255,.16), 0 0 0 3px rgba(243,184,255,.75), 0 18px 60px -10px rgba(243,184,255,.35); } }
-  .ev-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 10px 10px 12px 12px; }
-  .ev h2 { margin: 0; font: 600 clamp(20px, 1.7vw, 23px)/1.18 var(--display); letter-spacing: -.012em; text-wrap: balance; }
-  .ev-meta { flex: none; margin-top: 3px; font-size: 13px; font-weight: 600; color: var(--label-2); padding: 3px 10px; border-radius: 999px; background: var(--fill); }
-
-  .ranks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-  .row { display: flex; align-items: flex-start; gap: 12px; padding: var(--pad-row); border-radius: var(--r-row); background: var(--fill); transition: background-color .2s var(--ease); }
-  .row:hover { background: var(--fill-hover); }
-  .row.p1 { background: linear-gradient(100deg, rgba(255, 214, 120, .17), rgba(255, 214, 120, .05) 70%); box-shadow: inset 0 0 0 1px rgba(255, 220, 140, .16); }
-
-  .medal {
-    --size: 44px;
-    width: var(--size); height: var(--size); flex: none; border-radius: var(--r-badge);
-    display: grid; place-items: center; font: 600 19px/1 var(--display); letter-spacing: -.02em;
-    color: var(--label); background: rgba(255,255,255,.08); box-shadow: inset 0 0 0 1px var(--hair-strong);
+  /* ---------- Results board ---------- */
+  .sheet { border: 2px solid var(--ink); background: var(--card); box-shadow: 5px 5px 0 var(--shadow); margin-bottom: 40px; }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; }
+  thead th {
+    position: sticky; top: var(--ctl-h); z-index: 5;
+    background: var(--card); color: var(--ink); text-align: left; padding: 10px 14px;
+    border-bottom: 2px solid var(--ink); border-left: 1px solid var(--rule);
+    font: 800 12px "JetBrains Mono", monospace; letter-spacing: .1em; text-transform: uppercase; white-space: nowrap;
   }
-  .medal sup { font-size: .55em; font-weight: 600; margin-left: 1px; letter-spacing: 0; }
-  .medal.p1 { color: var(--gold-ink); background: linear-gradient(150deg, var(--gold-1), var(--gold-2)); box-shadow: inset 0 1px 0 rgba(255,255,255,.7), 0 6px 16px -6px rgba(232, 180, 64, .7); }
-  .medal.p2 { color: var(--silver-ink); background: linear-gradient(150deg, var(--silver-1), var(--silver-2)); box-shadow: inset 0 1px 0 rgba(255,255,255,.8), 0 6px 16px -8px rgba(174, 185, 200, .6); }
-  .medal.p3 { color: var(--bronze-ink); background: linear-gradient(150deg, var(--bronze-1), var(--bronze-2)); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 6px 16px -8px rgba(196, 122, 76, .7); }
+  thead th:first-child { border-left: 0; }
+  thead th.p1, thead th.p2, thead th.p3 { background: var(--medal); color: #141414; border-left-color: var(--ink); }
+  thead th small { font-weight: 600; letter-spacing: .04em; opacity: .7; margin-left: 6px; }
 
-  .team { min-width: 0; flex: 1; padding: 2px 4px 2px 0; }
-  .team-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
-  .place-word { flex: none; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--label-3); }
-  .row.p1 .place-word { color: #ffe3a0; }
-  .names { display: flex; flex-wrap: wrap; gap: 0 4px; line-height: 1.4; }
-  .names .sep { color: var(--label-3); }
-  .nm { border: 0; background: none; padding: 1px 0; border-radius: 4px; text-align: left; color: var(--label-2); font-size: 14.5px; font-weight: 500; text-decoration: underline 1px transparent; text-underline-offset: 3px; transition: color .15s, text-decoration-color .15s; }
-  .nm:hover { color: #fff; text-decoration-color: rgba(255,255,255,.5); }
-  .nm.cap { color: #fff; font-size: 16px; font-weight: 600; }
-  .team-top .nm.cap { min-width: 0; }
-  .nm .lead { font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--label-3); margin-left: 6px; vertical-align: 1px; }
-  mark { color: #14111d; background: linear-gradient(120deg, var(--accent), #ffd0a8); border-radius: 4px; padding: 0 2px; margin: 0 -2px; }
+  tbody th, tbody td { vertical-align: top; border-top: 1px solid var(--rule); border-left: 1px solid var(--rule); padding: 12px 14px 13px; }
+  tbody tr:first-child > * { border-top: 0; }
+  tbody th { border-left: 0; text-align: left; font-weight: inherit; border-right: 1px solid var(--ink); }
+  tbody td.p1, tbody td.p2, tbody td.p3 { background: color-mix(in srgb, var(--medal) var(--tint), var(--card)); }
+  .results td.none::after { content: "—"; color: var(--rule); font: 600 14px "JetBrains Mono", monospace; }
 
-  .pending { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: var(--r-row); background: var(--fill); color: var(--label-2); font-weight: 500; }
-  .pending .dots { display: flex; gap: 4px; }
-  .pending .dots i { width: 6px; height: 6px; border-radius: 50%; background: var(--label-2); animation: dot 1.4s var(--ease) infinite; }
-  .pending .dots i:nth-child(2) { animation-delay: .15s; } .pending .dots i:nth-child(3) { animation-delay: .3s; }
-  @keyframes dot { 0%, 60%, 100% { opacity: .3; transform: none; } 30% { opacity: 1; transform: translateY(-3px); } }
+  .evn { display: block; font-size: 16.5px; line-height: 1.1; font-weight: 850; text-transform: uppercase; font-variation-settings: "wdth" 88; overflow-wrap: anywhere; }
+  .evm { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; font: 600 11px "JetBrains Mono", monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+  .fresh { background: var(--signal); color: #fff; padding: 1px 5px; }
+  .plc { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-  /* ---------- Students view ---------- */
-  .board { border-radius: 32px; padding: 8px; }
-  .board-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 16px 18px 12px; flex-wrap: wrap; }
-  .board-head h2 { margin: 0; font: 600 clamp(22px, 2.2vw, 28px)/1.1 var(--display); letter-spacing: -.015em; }
-  .board-head p { margin: 0; font-size: 14px; color: var(--label-2); }
-  .table { list-style: none; margin: 0; padding: 0; columns: 2 460px; column-gap: 8px; }
-  .st {
-    break-inside: avoid; display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px 12px 10px; margin-bottom: 4px; border-radius: 24px;
-    background: var(--fill); animation: rise .5s var(--ease) both; animation-delay: calc(min(var(--i, 0), 20) * 18ms);
+  .pname {
+    border: 0; padding: 0; margin: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-align: left;
+    white-space: nowrap; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; text-decoration-thickness: 2px;
   }
-  .st-pos { flex: none; width: 34px; padding-top: 3px; text-align: right; font: 600 15px/1.2 var(--display); color: var(--label-3); }
-  .st-main { flex: 1; min-width: 0; }
-  .st-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .st .nm.cap { font-size: 16.5px; }
-  .tally { display: flex; gap: 4px; flex: none; }
-  .tally .medal { --size: 28px; --r-badge: 999px; font-size: 13px; }
-  .tally .medal.p0 { width: auto; padding: 0 10px; font: 600 13px/1 var(--text); color: var(--label-2); }
-  .st-events { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--label-2); }
-  .st-events button { border: 0; background: none; padding: 0; color: inherit; text-decoration: underline 1px rgba(255,255,255,.18); text-underline-offset: 3px; border-radius: 3px; }
-  .st-events button:hover { color: #fff; text-decoration-color: rgba(255,255,255,.6); }
-  .st-events b { font-weight: 600; color: #fff; }
-  .st-events .g { color: #ffe3a0; }
+  .pname:hover, .pname:focus-visible { text-decoration-color: var(--signal); outline: 0; }
+  .cap { display: block; font-size: 15px; font-weight: 700; line-height: 1.25; white-space: normal; }
+  .mates { margin-top: 4px; font-size: 14px; font-weight: 500; line-height: 1.45; color: var(--ink-2); }
+  .mates .m { white-space: nowrap; }
+  .mates .pname:hover { color: var(--ink); }
+  mark { background: var(--hilite); color: inherit; padding: 0 2px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+  td.hit { box-shadow: inset 0 0 0 2px var(--ink); }
+  .pending { color: var(--ink-2); font: 600 12px "JetBrains Mono", monospace; letter-spacing: .06em; text-transform: uppercase; }
+  .pending b { color: var(--signal); font-weight: 800; }
 
-  /* ---------- Empty / error ---------- */
-  .empty { border-radius: var(--r-card); padding: clamp(28px, 5vw, 56px); text-align: center; max-width: 560px; margin: 24px auto; }
-  .empty h2 { margin: 0 0 8px; font: 600 26px/1.15 var(--display); letter-spacing: -.01em; }
-  .empty p { margin: 0 auto; max-width: 30rem; color: var(--label-2); }
-  .empty button { margin-top: 18px; height: 44px; padding: 0 20px; border: 0; border-radius: 999px; background: #fff; color: #14111d; font-weight: 600; transition: transform .12s var(--ease-press); }
-  .empty button:active { transform: scale(.96); }
-  .ghost { border-radius: var(--r-card); height: 260px; background: rgba(255,255,255,.05); box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); animation: breathe 1.8s ease-in-out infinite; }
-  .ghost:nth-child(2) { height: 340px; } .ghost:nth-child(3) { height: 200px; }
-  @keyframes breathe { 50% { opacity: .55; } }
+  tr.flash > * { animation: flash 1.6s cubic-bezier(.2, .7, .2, 1); }
+  @keyframes flash { 0%, 30% { background: var(--hilite); color: #141414; } }
 
-  footer { margin-top: 48px; display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between; color: var(--label-3); font-size: 13px; font-weight: 500; }
-  footer a { color: var(--label-2); text-underline-offset: 3px; }
-
-  /* ---------- Sizes ---------- */
-  @media (max-width: 860px) {
-    .stats { flex-basis: 100%; justify-content: flex-start; }
-    .stat:nth-child(2) { transform: none; }
-    .count { width: 100%; order: 3; margin: 0; padding: 0 8px; }
+  /* ---------- Student standings ---------- */
+  .standings thead th.num { text-align: center; padding: 0; }
+  .standings thead th button {
+    width: 100%; height: 100%; padding: 10px 6px; border: 0; background: none; cursor: pointer; color: inherit;
+    font: inherit; letter-spacing: inherit; text-transform: inherit; display: flex; justify-content: center; align-items: center; gap: 4px;
   }
-  @media (max-width: 640px) {
-    html { scroll-padding-top: 90px; }
-    .bar { position: relative; top: 0; margin-top: max(10px, env(safe-area-inset-top)); }
-    .brand b, .status-text { display: none; }
-    .brand { padding-left: 8px; }
-    .tabs a { padding: 0 14px; }
-    .edge { height: 96px; }
-    .tools { top: max(10px, env(safe-area-inset-top)); }
-    .search { flex-basis: 100%; max-width: none; }
-    .seg { width: 100%; }
-    kbd { display: none; }
-    .hero { padding-top: 40px; gap: 28px; }
-    .stat { padding: 14px 16px 13px; min-width: 0; flex-basis: calc(33% - 8px); }
-    .stat span { font-size: 12.5px; }
-    .table { columns: 1; }
-    .st-pos { width: 26px; }
-  }
-  @media (max-width: 380px) {
-    .tabs a { padding: 0 11px; font-size: 13.5px; }
-    .stat b { font-size: 26px; }
-  }
+  .standings thead th button:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .standings thead th[aria-sort="descending"] button::after { content: ""; width: 0; height: 0; border: 4px solid transparent; border-top: 5px solid currentColor; margin-top: 4px; }
+  .standings thead th.pl { padding: 0; }
+  .standings thead th.pl button { justify-content: flex-start; padding-left: 14px; }
+  .standings thead th.p0[aria-sort="descending"], .standings thead th.pl[aria-sort="descending"] { box-shadow: inset 0 -3px 0 var(--signal); }
+  .standings tbody th { border-right: 0; }
+  .standings tbody td.num { text-align: center; font: 800 16px "JetBrains Mono", monospace; letter-spacing: -.03em; padding-left: 4px; padding-right: 4px; }
+  .standings td.num.zero { color: var(--ink-3); font-weight: 600; }
+  .standings .rk { font: 800 13px "JetBrains Mono", monospace; color: var(--ink-2); }
+  .standings .who { border-left: 0; }
+  .standings .who .pname { font: 700 15.5px/1.25 Archivo, sans-serif; white-space: normal; }
+  .standings .evs { font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+  .standings .evs button { border: 0; padding: 0; background: none; cursor: pointer; color: inherit; font: inherit; text-align: left; text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+  .standings .evs button:hover { color: var(--ink); text-decoration-color: var(--signal); }
+  .standings .evs em { font: 800 11.5px "JetBrains Mono", monospace; font-style: normal; color: var(--ink); margin-left: 4px; }
+  .standings .evs i { font-style: normal; color: var(--ink-3); margin: 0 6px; }
 
-  /* ---------- Accessibility preferences ---------- */
+  .msg { border: 2px dashed var(--ink-3); padding: 64px 20px; text-align: center; font: 600 13px "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); margin-bottom: 40px; }
+  .msg button { margin-top: 16px; border: 2px solid var(--ink); background: var(--card); color: var(--ink); box-shadow: 3px 3px 0 var(--shadow); padding: 9px 14px; cursor: pointer; font: 700 12px "JetBrains Mono", monospace; letter-spacing: .06em; text-transform: uppercase; }
+  .msg button:hover { background: var(--ink); color: var(--paper); }
+  .ghost { height: 560px; border: 2px solid var(--rule); background: repeating-linear-gradient(-45deg, transparent 0 10px, var(--rule) 10px 11px); opacity: .6; margin-bottom: 40px; }
+
+  footer { border-top: 2px solid var(--ink); }
+  footer .wrap { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 20px; padding-top: 14px; padding-bottom: 32px; font: 600 11px "JetBrains Mono", monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); }
+
+  /* ---------- Narrow: each event becomes its own block ---------- */
+  @media (max-width: 900px) {
+    .masthead { grid-template-columns: 1fr; padding: 28px 0 24px; }
+    .sheet { box-shadow: 4px 4px 0 var(--shadow); }
+    .results, .results tbody, .results tr, .results th, .results td { display: block; }
+    .results thead { display: none; }
+    .results tbody tr { border-top: 2px solid var(--ink); }
+    .results tbody tr:first-child { border-top: 0; }
+    .results tbody th { border: 0; border-bottom: 1px solid var(--ink); padding: 12px 14px 10px; }
+    .results tbody td { display: grid; grid-template-columns: 52px 1fr; padding: 0; border-left: 0; border-top: 1px solid var(--rule); }
+    .results tbody th + td { border-top: 0; }
+    .results td.none { display: none; }
+    .results .plc {
+      position: static; width: auto; height: auto; overflow: visible; clip-path: none;
+      display: grid; place-items: start center; padding-top: 12px; border-right: 1px solid var(--rule);
+      font: 800 13px "JetBrains Mono", monospace; color: var(--ink-2);
+    }
+    .results td.p1 .plc, .results td.p2 .plc, .results td.p3 .plc { background: var(--medal); color: #141414; border-right-color: var(--ink); }
+    .results td > div { padding: 10px 14px 11px; min-width: 0; }
+    .results td.pend-cell { display: block; padding: 12px 14px; }
+
+    .standings thead { display: none; }
+    .standings, .standings tbody { display: block; }
+    .standings tbody tr { display: grid; grid-template-columns: 34px 1fr repeat(4, auto); align-items: start; gap: 0 4px; padding: 11px 12px; border-top: 1px solid var(--rule); }
+    .standings tbody tr:first-child { border-top: 0; }
+    .standings tbody th, .standings tbody td { display: block; border: 0; padding: 0; }
+    .standings tbody td.num { min-width: 26px; height: 24px; padding: 0 4px; display: grid; place-items: center; font-size: 13px; }
+    .standings tbody td.num.p1, .standings tbody td.num.p2, .standings tbody td.num.p3 { background: var(--medal); color: #141414; }
+    .standings tbody td.num.zero { display: none; }
+    .standings tbody td.num.p0 { border: 1.5px solid var(--ink-3); color: var(--ink-2); }
+    .standings .rk { padding-top: 3px; }
+    .standings .evs { grid-column: 2 / -1; margin-top: 4px; }
+  }
+  @media (max-width: 760px) {
+    .ctl { padding: 0 12px; }
+    .ctl .long { display: none; }
+  }
+  @media (max-width: 600px) {
+    .dateline { gap: 4px 16px; }
+    .dateline span + span::before { content: none; }
+  }
+  @media (max-width: 480px) {
+    .wrap { padding: 0 16px; }
+    .topbar .hide-sm { display: none; }
+    .topbar .wrap { font-size: 11px; letter-spacing: .04em; }
+    .tabs a { padding: 5px 9px; }
+    .search { padding: 0 12px; }
+    .ctl { padding: 0 10px; }
+    .ctl.go .long-go { display: none; }
+  }
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0ms !important; transition-duration: .15s !important; }
-    .pulse::after { display: none; }
+    .blip { animation: none; }
+    tr.flash > * { animation-duration: .01ms; }
     @view-transition { navigation: none; }
   }
-  @media (prefers-reduced-transparency: reduce) {
-    .glass { background: rgba(22, 20, 34, .96); -webkit-backdrop-filter: none; backdrop-filter: none; }
-    .edge { display: none; }
-  }
-  @media (prefers-contrast: more) {
-    :root { --label-2: #fff; --label-3: rgba(255,255,255,.85); --hair: rgba(255,255,255,.6); }
-    .glass { background: rgba(10, 9, 18, .9); }
-  }
 </style>
+<!-- Vercel Web Analytics (only served on the Vercel deployment, so skip it elsewhere e.g. GitHub Pages) -->
+<script>
+  window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  if (location.protocol.startsWith('http') && !location.hostname.endsWith('github.io')) {
+    const s = document.createElement('script');
+    s.defer = true;
+    s.src = '/_vercel/insights/script.js';
+    document.head.appendChild(s);
+  }
+</script>
 </head>
 <body>
-<div class="scene" aria-hidden="true"><img src="assets/riverfront.jpg" alt="" decoding="async" fetchpriority="high"></div>
-<div class="edge" aria-hidden="true"></div>
-
-<div class="page">
-  <header class="bar glass">
-    <div class="brand"><span class="brand-mark" aria-hidden="true"></span><b>North Creek TSA</b></div>
+<div class="topbar">
+  <div class="wrap">
+    <span class="live" role="status" aria-live="polite"><span class="blip wait" id="blip"></span><span id="status">Connecting</span></span>
     <nav class="tabs" aria-label="Pages">
       <a href="./">Tiebreakers</a>
       <a href="prestate.html" aria-current="page">Prestate</a>
     </nav>
-    <div class="sync">
-      <span class="status" role="status" aria-live="polite"><span class="pulse wait" id="pulse"></span><span class="status-text" id="statusText">Connecting</span></span>
-      <button class="icon-btn" id="refresh" type="button" aria-label="Sync now" title="Sync now">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
-      </button>
-    </div>
-  </header>
-
-  <section class="hero">
-    <div class="hero-copy">
-      <p class="eyebrow"><i>Results</i>North Creek TSA</p>
-      <h1>Prestate</h1>
-      <p class="lede">Every North Creek team that placed at prestate, listed in finishing order. It updates on its own when the results sheet changes.</p>
-    </div>
-    <div class="stats" id="stats" aria-label="Summary">
-      <div class="stat glass"><b id="sEvents">–</b><span>Events</span></div>
-      <div class="stat glass"><b id="sTeams">–</b><span>Placing teams</span></div>
-      <div class="stat glass"><b id="sPeople">–</b><span>Students</span></div>
-    </div>
-  </section>
-
-  <div class="tools">
-    <label class="search glass" id="searchBox">
-      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
-      <span class="sr">Search events and students</span>
-      <input id="q" type="search" placeholder="Search a student or event" autocomplete="off" spellcheck="false" enterkeyhint="search">
-      <kbd aria-hidden="true">/</kbd>
-      <button class="clear" id="clear" type="button" aria-label="Clear search" hidden>
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
-      </button>
-    </label>
-    <div class="seg glass" id="seg" data-view="events" role="group" aria-label="View">
-      <button type="button" data-view="events" aria-pressed="true">By event</button>
-      <button type="button" data-view="students" aria-pressed="false">By student</button>
-    </div>
-    <p class="count" id="count" aria-live="polite"></p>
+    <span class="mono hide-sm" id="clock"></span>
   </div>
-
-  <div class="matches" id="matches"></div>
-  <main id="main">
-    <div class="flow" data-cols="3"><div class="col"><div class="ghost"></div></div><div class="col"><div class="ghost"></div></div><div class="col"><div class="ghost"></div></div></div>
-  </main>
-
-  <footer>
-    <span>Ranks follow the order of the results sheet.</span>
-    <span id="foot"></span>
-  </footer>
 </div>
+
+<div class="wrap">
+  <header class="masthead">
+    <div>
+      <h1>Prestate<span>.</span></h1>
+      <p class="dateline" id="dateline"><span>North Creek TSA</span><span>Results loading</span></p>
+    </div>
+    <section class="leaders" aria-labelledby="ldT">
+      <h2><span id="ldT">Most first places</span><button type="button" data-view-go="students">All students</button></h2>
+      <ol id="leaders"><li class="empty">Loading</li></ol>
+    </section>
+  </header>
+</div>
+
+<div class="controls" id="controls">
+  <label class="search">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg>
+    <span class="sr">Search students and events</span>
+    <input id="q" type="search" placeholder="Find a student or event" autocomplete="off" spellcheck="false" enterkeyhint="search">
+    <button class="clear" id="clear" type="button" aria-label="Clear search" hidden>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="square" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
+    </button>
+  </label>
+  <button class="ctl" type="button" data-view="events" aria-pressed="true"><span class="long">By </span>event</button>
+  <button class="ctl" type="button" data-view="students" aria-pressed="false"><span class="long">By </span>student</button>
+  <button class="ctl go" id="refresh" type="button" aria-label="Sync now">Sync<span class="long-go"> ↻</span></button>
+</div>
+
+<div class="wrap">
+  <p class="note" id="note" aria-live="polite"></p>
+  <div class="people" id="people"></div>
+  <main id="main"><div class="ghost"></div></main>
+</div>
+
+<footer>
+  <div class="wrap">
+    <span>Places follow the order of the results sheet</span>
+    <span id="foot"></span>
+  </div>
+</footer>
 
 <script>
 const SHEET_ID = '1opUBF9yXHUXsn9YfNvX6sDE6boZ4Zk6miXf1wSPKRiE';
 const GID = '1576568277';
 const REFRESH_MS = 60_000;
+const FRESH_MS = 10 * 60_000;
 
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -418,11 +353,15 @@ const clean = s => String(s ?? '').replace(/\s+/g, ' ').trim();
 const norm = s => clean(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 const slug = s => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const ord = n => { const v = n % 100; return (v >= 11 && v <= 13) ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'); };
+const nth = n => n + ord(n);
 const PLACE_WORD = ['', 'First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth'];
 const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const pcls = p => p <= 3 ? 'p' + p : '';
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-let events = [], students = [], studentMap = new Map();
-let view = 'events', q = '', lastSync = null, lastSig = '', animateNext = true, shownMatches = '';
+let events = [], students = [];
+let view = 'events', q = '', sortKey = 'medals', lastSync = null, lastSig = '';
+const evSigs = new Map(), freshAt = new Map();
 
 /* ---------- Data ---------- */
 function parseCSV(text) {
@@ -498,7 +437,7 @@ function build(rows) {
     ev.pending = false;
     ev.teams.push({ place: ev.teams.length + 1, members });
   }
-  // Keep the sheet's event order (it's already alphabetical); ranks are the row order within each event
+  // Keep the sheet's event order; places are the row order within each event
   const evs = [...map.values()].filter(e => e.teams.length || e.pending);
 
   const sm = new Map();
@@ -511,26 +450,38 @@ function build(rows) {
   for (const s of list) {
     s.results.sort((a, b) => a.place - b.place || a.ev.name.localeCompare(b.ev.name));
     s.medals = [1, 2, 3].map(p => s.results.filter(r => r.place === p).length);
+    s.other = s.results.length - s.medals[0] - s.medals[1] - s.medals[2];
   }
-  list.sort((a, b) => b.medals[0] - a.medals[0] || b.medals[1] - a.medals[1] || b.medals[2] - a.medals[2]
-    || b.results.length - a.results.length || a.name.localeCompare(b.name));
-  // standings share a position when the medal tally is identical
-  list.forEach((s, i) => {
-    const p = list[i - 1];
-    s.pos = p && p.medals.join() === s.medals.join() && p.results.length === s.results.length ? p.pos : i + 1;
-  });
-  return { evs, list, sm };
+  return { evs, list };
+}
+
+const byMedals = (a, b) => b.medals[0] - a.medals[0] || b.medals[1] - a.medals[1] || b.medals[2] - a.medals[2]
+  || b.results.length - a.results.length || a.name.localeCompare(b.name);
+const SORTS = {
+  medals: byMedals,
+  p2: (a, b) => b.medals[1] - a.medals[1] || byMedals(a, b),
+  p3: (a, b) => b.medals[2] - a.medals[2] || byMedals(a, b),
+  other: (a, b) => b.other - a.other || byMedals(a, b),
+  total: (a, b) => b.results.length - a.results.length || byMedals(a, b),
+};
+function ranked(list, key) {
+  const out = [...list].sort(SORTS[key]);
+  // students share a position when every count is identical
+  const same = (a, b) => a.medals.join() === b.medals.join() && a.other === b.other;
+  out.forEach((s, i) => { const p = out[i - 1]; s.pos = p && same(p, s) ? p.pos : i + 1; });
+  return out;
 }
 
 /* ---------- Search ---------- */
-function terms() { return norm(q).split(' ').filter(Boolean); }
-function matches(text, ts) { const n = norm(text); return ts.every(t => n.includes(t)); }
+const terms = () => norm(q).split(' ').filter(Boolean);
+const matches = (text, ts) => { const n = norm(text); return ts.every(t => n.includes(t)); };
 function hl(text, ts) {
   if (!ts.length) return esc(text);
   const n = norm(text);
   const marks = new Array(text.length).fill(false);
   // norm() keeps string length for plain Latin text, so indices line up
   if (n.length === text.length) for (const t of ts) { let i = n.indexOf(t); while (i >= 0) { for (let k = i; k < i + t.length; k++) marks[k] = true; i = n.indexOf(t, i + t.length); } }
+  for (let i = 1; i < text.length - 1; i++) if (text[i] === ' ' && marks[i - 1] && marks[i + 1]) marks[i] = true;
   let out = '', open = false;
   for (let i = 0; i < text.length; i++) {
     if (marks[i] && !open) { out += '<mark>'; open = true; }
@@ -541,121 +492,101 @@ function hl(text, ts) {
 }
 
 /* ---------- Render ---------- */
-const medal = (p, extra = '') => `<span class="medal ${p <= 3 ? 'p' + p : ''}" ${extra}>${p}<sup>${ord(p)}</sup></span>`;
-const nameBtn = (m, ts, cls = '') => `<button class="nm ${cls}" type="button" data-person="${esc(m)}" title="Show ${esc(m)}'s results">${hl(m, ts)}</button>`;
-
-function eventCard(ev, i, ts) {
-  const nameHit = ts.length && matches(ev.name, ts);
-  const body = ev.pending
-    ? `<div class="pending"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>Results aren't in yet</div>`
-    : `<ol class="ranks">${ev.teams.map(t => {
-        const [cap, ...rest] = t.members;
-        const word = PLACE_WORD[t.place] || `${t.place}${ord(t.place)}`;
-        return `<li class="row ${t.place === 1 ? 'p1' : ''}">
-          ${medal(t.place, `aria-label="${word} place"`)}
-          <div class="team">
-            <div class="team-top">${nameBtn(cap, ts, 'cap')}<span class="place-word" aria-hidden="true">${word}</span></div>
-            ${rest.length ? `<div class="names">${rest.map((m, j) => nameBtn(m, ts) + (j < rest.length - 1 ? '<span class="sep" aria-hidden="true">,</span>' : '')).join('')}</div>` : ''}
-          </div>
-        </li>`;
-      }).join('')}</ol>`;
-  const meta = ev.pending ? 'Pending' : plural(ev.teams.length, 'team');
-  return `<article class="ev glass" id="${ev.id}" style="--i:${i}" aria-labelledby="${ev.id}-t">
-    <div class="ev-head"><h2 id="${ev.id}-t">${nameHit ? hl(ev.name, ts) : esc(ev.name)}</h2><span class="ev-meta">${meta}</span></div>
-    ${body}
-  </article>`;
-}
-
-// Rough card height so the masonry can balance columns before anything is measured
-function weight(ev) {
-  if (ev.pending) return 130;
-  return 72 + ev.teams.reduce((h, t) => h + 64 + (t.members.length > 1 ? Math.ceil((t.members.length - 1) / 3) * 21 : -12), 0);
-}
-
-function colCount() {
-  const w = $('main').clientWidth || window.innerWidth;
-  return Math.max(1, Math.min(5, Math.floor((w + 20) / 360)));
-}
+const nameBtn = (m, ts, cls = '') => `<button class="pname ${cls}" type="button" data-person="${esc(m)}">${hl(m, ts)}</button>`;
+const isFresh = id => freshAt.has(id) && Date.now() - freshAt.get(id) < FRESH_MS;
 
 function renderEvents(ts) {
   const shown = ts.length ? events.filter(ev => matches(ev.name, ts) || ev.teams.some(t => t.members.some(m => matches(m, ts)))) : events;
-  const placing = shown.reduce((n, e) => n + e.teams.length, 0);
-  $('count').textContent = ts.length ? `${plural(shown.length, 'event')} · ${plural(placing, 'team')}` : '';
+  const teams = shown.reduce((n, e) => n + e.teams.length, 0);
+  $('note').textContent = ts.length ? `${plural(shown.length, 'event')} · ${plural(teams, 'team')}` : '';
 
-  // Student summaries for name searches
+  // A name search also shows that student's own results
   const hits = ts.length ? students.filter(s => matches(s.name, ts)) : [];
   const exact = hits.find(s => s.key === norm(q));
   const people = exact ? [exact] : hits;
-  const mh = people.length && people.length <= 24 ? people.slice(0, 4).map(personCard).join('')
-    + (people.length > 4 ? `<span class="more">and ${people.length - 4} more. Keep typing to narrow it down.</span>` : '') : '';
-  if (mh !== shownMatches) $('matches').innerHTML = shownMatches = mh;
+  $('people').innerHTML = people.length && people.length <= 24
+    ? people.slice(0, 3).map(personCard).join('') + (people.length > 3 ? `<p class="more">+ ${people.length - 3} more. Keep typing to narrow it down</p>` : '')
+    : '';
 
-  if (!shown.length) return emptyState();
-  const n = colCount();
-  const cols = Array.from({ length: Math.min(n, shown.length) }, () => ({ h: 0, html: [] }));
-  shown.forEach((ev, i) => {
-    const c = cols.reduce((a, b) => b.h < a.h - 40 ? b : a);
-    c.html.push(eventCard(ev, i, ts)); c.h += weight(ev);
-  });
-  $('main').innerHTML = `<div class="flow" data-cols="${cols.length}">${cols.map(c => `<div class="col">${c.html.join('')}</div>`).join('')}</div>`;
+  if (!shown.length) return empty();
+  const n = Math.max(3, ...events.map(e => e.teams.length));
+  const places = Array.from({ length: n }, (_, i) => i + 1);
+  const count = p => events.filter(e => e.teams.length >= p).length;
+  const evHit = ev => ts.length && matches(ev.name, ts);
+
+  $('main').innerHTML = `<div class="sheet"><table class="results">
+    <caption class="sr">Prestate results by event. Each row is an event, each column a finishing place.</caption>
+    <colgroup><col style="width:${n > 3 ? 20 : 25}%">${places.map(p => `<col style="width:${n > 3 ? (p <= 3 ? (80 - (n - 3) * 13) / 3 : 13) : 25}%">`).join('')}</colgroup>
+    <thead><tr><th scope="col">Event</th>${places.map(p => `<th scope="col" class="${pcls(p)}">${nth(p)}${p > 3 ? `<small>${count(p)} events</small>` : ''}</th>`).join('')}</tr></thead>
+    <tbody>${shown.map(ev => `<tr id="${ev.id}">
+      <th scope="row"><span class="evn">${evHit(ev) ? hl(ev.name, ts) : esc(ev.name)}</span>
+        <span class="evm">${ev.pending ? 'Pending' : plural(ev.teams.length, 'team')}${isFresh(ev.id) ? '<span class="fresh">Updated</span>' : ''}</span></th>
+      ${ev.pending
+        ? `<td class="pend-cell" colspan="${n}"><span class="pending"><b>Not in yet.</b> Results for this event haven't been posted.</span></td>`
+        : places.map(p => {
+          const t = ev.teams[p - 1];
+          if (!t) return `<td class="none"><span class="sr">No ${PLACE_WORD[p]?.toLowerCase() || nth(p)} place team</span></td>`;
+          const [cap, ...rest] = t.members;
+          const hit = ts.length && !evHit(ev) && t.members.some(m => matches(m, ts));
+          return `<td class="${pcls(p)}${hit ? ' hit' : ''}"><span class="plc">${nth(p)}</span><div>
+            ${nameBtn(cap, ts, 'cap')}
+            ${rest.length ? `<div class="mates">${rest.map((m, i) => `<span class="m">${nameBtn(m, ts)}${i < rest.length - 1 ? ',' : ''}</span>`).join(' ')}</div>` : ''}
+          </div></td>`;
+        }).join('')}
+    </tr>`).join('')}</tbody>
+  </table></div>`;
 }
 
 function personCard(s) {
-  const tally = s.results.length;
-  return `<section class="person glass" aria-label="${esc(s.name)}">
-    <div class="person-head"><h3>${esc(s.name)}</h3><small>${plural(tally, 'placement')}</small></div>
-    <ul>${s.results.map(r => `<li><button type="button" data-jump="${r.ev.id}">${medal(r.place)}${esc(r.ev.name)}</button></li>`).join('')}</ul>
+  return `<section class="person" aria-label="${esc(s.name)}">
+    <header><h3>${esc(s.name)}</h3><small>${plural(s.results.length, 'placement')}</small></header>
+    <ul>${s.results.map(r => `<li><button type="button" class="${pcls(r.place)}" data-jump="${r.ev.id}"><b>${nth(r.place)}</b><span>${esc(r.ev.name)}</span></button></li>`).join('')}</ul>
   </section>`;
 }
 
 function renderStudents(ts) {
-  $('matches').innerHTML = shownMatches = '';
-  const shown = ts.length ? students.filter(s => matches(s.name, ts) || s.results.some(r => matches(r.ev.name, ts))) : students;
-  $('count').textContent = ts.length ? plural(shown.length, 'student') : '';
-  if (!shown.length) return emptyState();
-  $('main').innerHTML = `<section class="board glass" aria-labelledby="bt">
-    <div class="board-head"><h2 id="bt">Student standings</h2><p>Sorted by firsts, then seconds, then thirds</p></div>
-    <ol class="table">${shown.map((s, i) => {
-      const t = s.medals.map((n, p) => n ? `<span class="medal p${p + 1}" title="${n} × ${p + 1}${ord(p + 1)}" aria-label="${n} ${PLACE_WORD[p + 1].toLowerCase()} place${n > 1 ? 's' : ''}">${n}</span>` : '').join('');
-      const other = s.results.length - s.medals.reduce((a, b) => a + b, 0);
-      return `<li class="st" style="--i:${i}">
-        <span class="st-pos" aria-label="Position ${s.pos}">${s.pos}</span>
-        <div class="st-main">
-          <div class="st-top">${nameBtn(s.name, ts, 'cap')}<span class="tally">${t}${other ? `<span class="medal p0" title="Other placements">+${other}</span>` : ''}</span></div>
-          <p class="st-events">${s.results.map(r => `<button type="button" data-jump="${r.ev.id}">${hl(r.ev.name, ts)}</button> <b class="${r.place === 1 ? 'g' : ''}">${r.place}${ord(r.place)}</b>`).join(' · ')}</p>
-        </div>
-      </li>`;
-    }).join('')}</ol>
-  </section>`;
+  $('people').innerHTML = '';
+  const all = ranked(students, sortKey);
+  const shown = ts.length ? all.filter(s => matches(s.name, ts) || s.results.some(r => matches(r.ev.name, ts))) : all;
+  $('note').textContent = ts.length ? plural(shown.length, 'student') : `${plural(students.length, 'student')} placed · ${sortKey === 'medals' ? 'ranked by firsts, then seconds, then thirds' : 'sorted by ' + ({ p2: 'seconds', p3: 'thirds', other: '4th and lower', total: 'total placements' })[sortKey]}`;
+  if (!shown.length) return empty();
+  const sortTh = (key, label, cls, aria) => `<th scope="col" class="num ${cls}" aria-sort="${sortKey === key ? 'descending' : 'none'}"><button type="button" data-sort="${key}" aria-label="Sort by ${aria}">${label}</button></th>`;
+  const num = (n, cls) => `<td class="num ${cls}${n ? '' : ' zero'}">${n || '·'}</td>`;
+  $('main').innerHTML = `<div class="sheet"><table class="standings">
+    <caption class="sr">Student standings</caption>
+    <colgroup><col style="width:56px"><col style="width:24%"><col style="width:64px"><col style="width:64px"><col style="width:64px"><col style="width:64px"><col></colgroup>
+    <thead><tr><th scope="col">#</th><th scope="col">Student</th>
+      ${sortTh('medals', '1st', 'p1', 'first places')}${sortTh('p2', '2nd', 'p2', 'second places')}${sortTh('p3', '3rd', 'p3', 'third places')}${sortTh('other', '4th+', 'p0', 'fourth place or lower')}
+      <th scope="col" class="pl" aria-sort="${sortKey === 'total' ? 'descending' : 'none'}"><button type="button" data-sort="total" aria-label="Sort by total placements">Placements</button></th></tr></thead>
+    <tbody>${shown.map(s => `<tr>
+      <td class="rk">${s.pos}</td>
+      <th scope="row" class="who">${nameBtn(s.name, ts)}</th>
+      ${num(s.medals[0], 'p1')}${num(s.medals[1], 'p2')}${num(s.medals[2], 'p3')}${num(s.other, 'p0')}
+      <td class="evs">${s.results.map(r => `<button type="button" data-jump="${r.ev.id}">${hl(r.ev.name, ts)}</button><em>${nth(r.place)}</em>`).join('<i>/</i>')}</td>
+    </tr>`).join('')}</tbody>
+  </table></div>`;
 }
 
-function emptyState() {
-  $('main').innerHTML = `<div class="empty glass"><h2>Nothing matches “${esc(q)}”</h2><p>Check the spelling, or search by event name instead. Only teams that placed at prestate are listed.</p><button type="button" data-clear>Clear search</button></div>`;
+function empty() {
+  $('main').innerHTML = `<div class="msg">No results match “${esc(q)}”<br>Only teams that placed at prestate are listed<br><button type="button" data-clear>Clear search</button></div>`;
 }
 
 function render() {
-  const ts = terms();
   if (!events.length) return;
-  // entrance motion only on first load and view switches, not on every keystroke
-  $('main').classList.toggle('settled', !animateNext);
+  const ts = terms();
   view === 'students' ? renderStudents(ts) : renderEvents(ts);
-  animateNext = false;
 }
 
-function renderStats() {
+function renderHead() {
   const done = events.filter(e => !e.pending);
-  $('sEvents').textContent = done.length;
-  $('sTeams').textContent = done.reduce((n, e) => n + e.teams.length, 0);
-  $('sPeople').textContent = students.length;
-  const lead = students[0];
-  const old = document.querySelector('.stat.top');
-  if (old) old.remove();
-  if (lead) {
-    const firsts = lead.medals[0];
-    $('stats').insertAdjacentHTML('beforeend', `<div class="stat glass top">${medal(1)}<div><button type="button" data-person="${esc(lead.name)}"><b>${esc(lead.name)}</b></button><span>${firsts ? `Most first places · ${firsts}` : `Most placements · ${lead.results.length}`}</span></div></div>`);
-  }
-  const pend = events.filter(e => e.pending).length;
-  $('foot').textContent = pend ? `${plural(pend, 'event')} still waiting on results` : '';
+  const pend = events.filter(e => e.pending);
+  const teams = done.reduce((n, e) => n + e.teams.length, 0);
+  $('dateline').innerHTML = `<span>North Creek TSA</span><span><b>${done.length}</b> events</span><span><b>${teams}</b> placing teams</span><span><b>${students.length}</b> students</span>`
+    + (pend.length ? `<span class="pend">${pend.length === 1 ? esc(pend[0].name) : plural(pend.length, 'event')} pending</span>` : '');
+  const top = ranked(students, 'medals').filter(s => s.medals[0]).slice(0, 5);
+  $('leaders').innerHTML = top.length ? top.map(s => `<li><span class="rk">${s.pos}</span>${nameBtn(s.name, [])}<span class="chips">${s.medals.map((n, i) => n ? `<span class="chip p${i + 1}" title="${n} × ${nth(i + 1)}">${n}</span>` : '').join('')}</span></li>`).join('')
+    : '<li class="empty">No first places posted yet</li>';
+  $('foot').textContent = pend.length ? `${plural(pend.length, 'event')} still waiting on results` : 'All events posted';
 }
 
 /* ---------- Sync ---------- */
@@ -664,80 +595,97 @@ function ago(d) {
   if (s < 10) return 'Synced just now';
   if (s < 60) return `Synced ${s}s ago`;
   const m = Math.round(s / 60);
-  return m < 60 ? `Synced ${m}m ago` : `Synced at ${d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
+  return m < 60 ? `Synced ${m}m ago` : `Synced ${d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
 }
-function tick() { if (lastSync) $('statusText').textContent = ago(lastSync); }
+function tick() {
+  $('clock').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  if (lastSync && !loading) $('status').textContent = ago(lastSync);
+}
 
 let loading = false;
 async function load(manual = false) {
   if (loading) return;
   loading = true;
-  if (manual) { $('refresh').classList.add('busy'); $('statusText').textContent = 'Syncing'; }
+  if (manual) { $('refresh').classList.add('busy'); $('status').textContent = 'Syncing'; }
   try {
     const rows = await fetchSheet();
     const sig = JSON.stringify(rows);
     lastSync = new Date();
-    $('pulse').className = 'pulse';
+    $('blip').className = 'blip';
     if (sig !== lastSig) {
+      const first = !lastSig;
       lastSig = sig;
       const d = build(rows);
-      events = d.evs; students = d.list; studentMap = d.sm;
-      renderStats(); render();
+      events = d.evs; students = d.list;
+      // mark events whose results changed since the last sync
+      for (const ev of events) {
+        const s = JSON.stringify([ev.pending, ev.teams]);
+        if (!first && evSigs.get(ev.id) !== s) freshAt.set(ev.id, Date.now());
+        evSigs.set(ev.id, s);
+      }
+      renderHead(); render();
     }
-    tick();
   } catch (err) {
-    $('pulse').className = 'pulse err';
-    $('statusText').textContent = 'Offline · retrying';
-    if (!events.length) $('main').innerHTML = `<div class="empty glass"><h2>Couldn't reach the results sheet</h2><p>${esc(err.message)}. It'll keep trying in the background, or you can try again now.</p><button type="button" data-retry>Try again</button></div>`;
+    $('blip').className = 'blip err';
+    $('status').textContent = 'Offline · retrying';
+    if (!events.length) $('main').innerHTML = `<div class="msg">Couldn't reach the results sheet (${esc(err.message)})<br>It keeps trying in the background<br><button type="button" data-retry>Try again</button></div>`;
   } finally {
     loading = false;
     $('refresh').classList.remove('busy');
+    tick();
   }
 }
 
 /* ---------- Interaction ---------- */
-function setQuery(v, { push = false } = {}) {
-  q = v;
-  $('q').value = v;
-  $('clear').hidden = !v;
-  $('searchBox').classList.toggle('has', !!v);
+function syncUrl(push) {
   const url = new URL(location.href);
-  v ? url.searchParams.set('q', v) : url.searchParams.delete('q');
-  if (view === 'students') url.searchParams.set('view', 'students'); else url.searchParams.delete('view');
+  q ? url.searchParams.set('q', q) : url.searchParams.delete('q');
+  view === 'students' ? url.searchParams.set('view', 'students') : url.searchParams.delete('view');
   history[push ? 'pushState' : 'replaceState'](null, '', url);
-  render();
 }
-function setView(v) {
-  view = v; animateNext = true;
-  $('seg').dataset.view = v;
-  for (const b of $('seg').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.view === v));
-  setQuery(q);
+function setQuery(v, { push = false } = {}) {
+  q = v; $('q').value = v; $('clear').hidden = !v;
+  syncUrl(push); render();
+}
+function setView(v, { push = false } = {}) {
+  view = v;
+  for (const b of document.querySelectorAll('.ctl[data-view]')) b.setAttribute('aria-pressed', String(b.dataset.view === v));
+  syncUrl(push); render();
+}
+function toControls() {
+  const top = $('controls').getBoundingClientRect().top + scrollY;
+  if (scrollY > top) scrollTo({ top, behavior: reduced() ? 'auto' : 'smooth' });
 }
 function jumpTo(id) {
-  const go = () => {
-    const el = $(id);
-    if (!el) return;
-    el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
-    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
-  };
   if (view !== 'events') setView('events');
   if (!$(id)) setQuery('');
-  requestAnimationFrame(go);
+  requestAnimationFrame(() => {
+    const el = $(id);
+    if (!el) return;
+    el.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  });
 }
 
 let typing;
-$('q').addEventListener('input', e => { clearTimeout(typing); const v = e.target.value; typing = setTimeout(() => setQuery(v), 90); $('clear').hidden = !v; });
-$('q').addEventListener('keydown', e => { if (e.key === 'Escape') { setQuery(''); } });
+$('q').addEventListener('input', e => { clearTimeout(typing); const v = e.target.value; $('clear').hidden = !v; typing = setTimeout(() => setQuery(v), 90); });
+$('q').addEventListener('keydown', e => { if (e.key === 'Escape') setQuery(''); });
 $('clear').addEventListener('click', () => { setQuery(''); $('q').focus(); });
-$('seg').addEventListener('click', e => { const b = e.target.closest('button[data-view]'); if (b && b.dataset.view !== view) setView(b.dataset.view); });
 $('refresh').addEventListener('click', () => load(true));
 
 document.addEventListener('click', e => {
+  const v = e.target.closest('[data-view]');
+  if (v) { if (v.dataset.view !== view) setView(v.dataset.view, { push: true }); return; }
+  const vg = e.target.closest('[data-view-go]');
+  if (vg) { setView(vg.dataset.viewGo, { push: true }); toControls(); return; }
+  const s = e.target.closest('[data-sort]');
+  if (s) { sortKey = s.dataset.sort; return render(); }
   const p = e.target.closest('[data-person]');
   if (p) {
-    if (view !== 'events') { view = 'events'; $('seg').dataset.view = 'events'; for (const b of $('seg').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.view === 'events')); }
+    view = 'events';
+    for (const b of document.querySelectorAll('.ctl[data-view]')) b.setAttribute('aria-pressed', String(b.dataset.view === 'events'));
     setQuery(p.dataset.person, { push: true });
-    window.scrollTo({ top: Math.max(0, document.querySelector('.tools').offsetTop - 80), behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    toControls();
     return;
   }
   const j = e.target.closest('[data-jump]');
@@ -747,31 +695,31 @@ document.addEventListener('click', e => {
 });
 
 document.addEventListener('keydown', e => {
-  if (e.key === '/' && document.activeElement !== $('q') && !e.metaKey && !e.ctrlKey) { e.preventDefault(); $('q').focus(); }
+  if (e.key === '/' && document.activeElement !== $('q') && !e.metaKey && !e.ctrlKey && !/input|textarea/i.test(document.activeElement?.tagName)) { e.preventDefault(); $('q').focus(); }
 });
 
-window.addEventListener('popstate', () => {
+function fromUrl() {
   const p = new URLSearchParams(location.search);
   view = p.get('view') === 'students' ? 'students' : 'events';
-  $('seg').dataset.view = view;
-  for (const b of $('seg').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.view === view));
-  q = p.get('q') || ''; $('q').value = q; $('clear').hidden = !q; render();
-});
+  for (const b of document.querySelectorAll('.ctl[data-view]')) b.setAttribute('aria-pressed', String(b.dataset.view === view));
+  q = p.get('q') || ''; $('q').value = q; $('clear').hidden = !q;
+}
+window.addEventListener('popstate', () => { fromUrl(); render(); });
 
-// Re-flow the masonry only when the column count actually changes
-let cols = colCount();
-new ResizeObserver(() => { const n = colCount(); if (n !== cols) { cols = n; if (view === 'events') render(); } }).observe($('main'));
+// keep the table header pinned just under the sticky controls bar
+new ResizeObserver(([e]) => document.documentElement.style.setProperty('--ctl-h', e.target.offsetHeight + 'px')).observe($('controls'));
 
 document.addEventListener('visibilitychange', () => { if (!document.hidden && (!lastSync || Date.now() - lastSync > 15_000)) load(); });
 setInterval(() => { if (!document.hidden) load(); }, REFRESH_MS);
-setInterval(tick, 10_000);
+setInterval(tick, 1000);
 
-// Restore a shared link (?q=Name&view=students)
-{
-  const p = new URLSearchParams(location.search);
-  if (p.get('view') === 'students') { view = 'students'; $('seg').dataset.view = view; for (const b of $('seg').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.view === view)); }
-  q = p.get('q') || ''; $('q').value = q; $('clear').hidden = !q; $('searchBox').classList.toggle('has', !!q);
-}
+// a shorter prompt where the full one would be cut off
+const narrow = matchMedia('(max-width: 480px)');
+const setPh = () => { $('q').placeholder = narrow.matches ? 'Student or event' : 'Find a student or event'; };
+narrow.addEventListener('change', setPh); setPh();
+
+fromUrl();
+tick();
 load();
 </script>
 </body>
