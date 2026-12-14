@@ -124,7 +124,7 @@
 
   /* ---------- Hero ---------- */
   .hero {
-    display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 400px); align-items: end; gap: 32px 56px;
+    display: block;
     padding: clamp(56px, 10vw, 128px) 0 clamp(32px, 4.5vw, 56px);
   }
   h1 {
@@ -142,22 +142,9 @@
   .facts b { color: #fff; font-weight: 750; font-variant-numeric: tabular-nums; }
   .facts .wait b { color: var(--amber); }
 
-  /* chapter leaders */
-  .leaders { border-radius: var(--r-card); padding: var(--pad-card); }
-  .leaders-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px 12px; }
-  .leaders h2 { margin: 0; font-size: 18px; font-weight: 750; letter-spacing: -.01em; }
-  .link-btn { border: 0; background: none; padding: 4px 2px; color: var(--lilac); font-size: 14px; font-weight: 650; border-radius: 6px; }
-  .link-btn:hover { text-decoration: underline; text-underline-offset: 3px; }
-  .leaders ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-  .leaders li { display: flex; align-items: center; gap: 12px; padding: 8px 10px 8px 8px; border-radius: var(--r-row); background: var(--fill); }
-  .leaders li:first-child { background: rgba(242, 193, 78, .14); }
-  .leaders .badge { --size: 40px; --r-badge: 12px; font-size: 18px; }
-  .leaders .who { flex: 1; min-width: 0; }
-  .leaders .nm { font-size: 16px; font-weight: 650; color: #fff; }
-  .leaders small { display: block; color: var(--text-3); font-size: 13px; font-weight: 500; }
+
   .tallies { display: flex; gap: 4px; flex: none; }
   .tally { min-width: 30px; height: 30px; padding: 0 8px; border-radius: 999px; display: grid; place-items: center; font-size: 14px; font-weight: 750; font-variant-numeric: tabular-nums; }
-  .leaders .none { padding: 14px 12px; color: var(--text-3); font-size: 14px; }
 
   /* ---------- Badges ---------- */
   .badge {
@@ -272,7 +259,6 @@
   /* ---------- Sizes ---------- */
   @media (max-width: 960px) {
     .hero { grid-template-columns: 1fr; }
-    .leaders { max-width: 560px; }
     .count { width: 100%; order: 3; margin: 0; }
   }
   @media (max-width: 640px) {
@@ -326,7 +312,7 @@
 <div class="edge" aria-hidden="true"></div>
 
 <div class="page">
-  <header class="bar glass thick">
+  <header class="bar">
     <div class="brand">
       <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#fff"/><path d="M9 21.5 16 9l7 12.5" fill="none" stroke="#16122a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.2 17h7.6" stroke="#16122a" stroke-width="2.6" stroke-linecap="round"/></svg>
       <b>North Creek TSA</b>
@@ -349,10 +335,6 @@
       <p class="lede">Every North Creek team that placed, ranked in finishing order. It updates on its own when the results sheet changes.</p>
       <p class="facts" id="facts"><span><b>–</b> events</span><span><b>–</b> placing teams</span><span><b>–</b> students</span></p>
     </div>
-    <section class="leaders glass" aria-labelledby="ldT">
-      <div class="leaders-head"><h2 id="ldT">Chapter leaders</h2><button class="link-btn" type="button" data-view-go="students">All students</button></div>
-      <ol id="leaders"><li class="none">Loading results…</li></ol>
-    </section>
   </section>
 
   <div class="tools">
@@ -602,10 +584,6 @@ function renderHead() {
   const pend = events.filter(e => e.pending);
   $('facts').innerHTML = `<span><b>${done.length}</b> events</span><span><b>${done.reduce((n, e) => n + e.teams.length, 0)}</b> placing teams</span><span><b>${students.length}</b> students</span>`
     + (pend.length ? `<span class="wait"><b>${pend.length === 1 ? esc(pend[0].name) : plural(pend.length, 'event')}</b> pending</span>` : '');
-  const top = students.filter(s => s.medals[0]).slice(0, 4);
-  $('leaders').innerHTML = top.length
-    ? top.map(s => `<li>${badge(s.pos)}<div class="who">${nameBtn(s.name, [])}<small>${plural(s.results.length, 'placement')}</small></div><span class="tallies">${tallies(s)}</span></li>`).join('')
-    : '<li class="none">No first places posted yet.</li>';
   $('foot').textContent = pend.length ? `${plural(pend.length, 'event')} still waiting on results` : 'All events posted';
 }
 
