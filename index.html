@@ -236,8 +236,17 @@
 
   /* ---------- Student cards ---------- */
   .grid.people { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
-  .st-head { display: flex; align-items: center; gap: 12px; padding: 10px 10px 12px 12px; }
-  .pos { flex: none; min-width: 34px; height: 34px; padding: 0 8px; border-radius: 999px; display: grid; place-items: center; font-size: 14px; font-weight: 750; color: var(--text-2); background: var(--fill); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); font-variant-numeric: tabular-nums; }
+  .st-head { display: flex; align-items: center; gap: 12px; padding: 10px 10px 12px 14px; }
+  .sorts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: var(--gap); }
+  .sorts span { margin-right: 4px; font-size: 14.5px; font-weight: 600; color: var(--text-2); }
+  .sorts button {
+    height: 40px; padding: 0 16px; border: 0; border-radius: 999px; font-size: 14.5px; font-weight: 650; color: #fff;
+    background: rgba(18, 16, 30, .62); box-shadow: inset 0 0 0 1px var(--edge); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+    transition: background-color .2s var(--ease), transform .1s var(--ease);
+  }
+  .sorts button:hover { background: rgba(40, 36, 60, .72); }
+  .sorts button:active { transform: scale(.96); }
+  .sorts button[aria-pressed="true"] { color: #16122a; background: #fff; box-shadow: none; }
   .st-head .who { flex: 1; min-width: 0; }
   .st-head .nm { font-size: 17px; font-weight: 700; color: #fff; line-height: 1.2; }
   .st-head small { display: block; color: var(--text-3); font-size: 13px; font-weight: 500; }
@@ -443,6 +452,18 @@ async function fetchSheet() {
   return fetchJsonp();
 }
 
+// Student orders; none of them shows a numbered rank
+const byName = (a, b) => a.name.localeCompare(b.name);
+const medalsOf = s => s.medals[0] + s.medals[1] + s.medals[2];
+const SORTS = {
+  name: byName,
+  firsts: (a, b) => b.medals[0] - a.medals[0] || b.medals[1] - a.medals[1] || b.medals[2] - a.medals[2] || byName(a, b),
+  medals: (a, b) => medalsOf(b) - medalsOf(a) || b.medals[0] - a.medals[0] || byName(a, b),
+  total: (a, b) => b.results.length - a.results.length || byName(a, b),
+};
+const SORT_LABELS = [['name', 'Name A–Z'], ['firsts', 'Most 1st places'], ['medals', 'Most medals'], ['total', 'Most placements']];
+let sortKey = 'name';
+
 const PENDING_RE = /not yet in|pending|tbd|to be announced/i;
 
 function build(rows) {
@@ -480,10 +501,7 @@ function build(rows) {
     s.medals = [1, 2, 3].map(p => s.results.filter(r => r.place === p).length);
     s.other = s.results.length - s.medals[0] - s.medals[1] - s.medals[2];
   }
-  list.sort((a, b) => b.medals[0] - a.medals[0] || b.medals[1] - a.medals[1] || b.medals[2] - a.medals[2]
-    || b.results.length - a.results.length || a.name.localeCompare(b.name));
-  // students share a position when every count is identical
-  list.forEach((s, i) => { const p = list[i - 1]; s.pos = p && p.medals.join() === s.medals.join() && p.other === s.other ? p.pos : i + 1; });
+  list.sort(SORTS.name);
   return { evs, list };
 }
 
@@ -538,7 +556,6 @@ function eventCard(ev, i, ts) {
 function studentCard(s, i, ts) {
   return `<article class="card glass" style="--i:${i}" aria-label="${esc(s.name)}">
     <div class="st-head">
-      <span class="pos" aria-label="Position ${s.pos}">${s.pos}</span>
       <div class="who">${nameBtn(s.name, ts)}<small>${plural(s.results.length, 'placement')}</small></div>
       <span class="tallies">${tallies(s)}</span>
     </div>
@@ -566,10 +583,12 @@ function renderEvents(ts) {
 
 function renderStudents(ts) {
   $('hits').innerHTML = shownHits = '';
-  const shown = ts.length ? students.filter(s => matches(s.name, ts) || s.results.some(r => matches(r.ev.name, ts))) : students;
-  $('count').textContent = ts.length ? plural(shown.length, 'student') : 'Ranked by firsts, then seconds, then thirds';
+  const all = [...students].sort(SORTS[sortKey]);
+  const shown = ts.length ? all.filter(s => matches(s.name, ts) || s.results.some(r => matches(r.ev.name, ts))) : all;
+  $('count').textContent = plural(shown.length, 'student');
   if (!shown.length) return empty();
-  $('main').innerHTML = `<div class="grid people">${shown.map((s, i) => studentCard(s, i, ts)).join('')}</div>`;
+  const sorts = `<div class="sorts" role="group" aria-label="Sort students"><span>Sort by</span>${SORT_LABELS.map(([k, l]) => `<button type="button" data-sort="${k}" aria-pressed="${k === sortKey}">${l}</button>`).join('')}</div>`;
+  $('main').innerHTML = `${sorts}<div class="grid people">${shown.map((s, i) => studentCard(s, i, ts)).join('')}</div>`;
 }
 
 function empty() {
@@ -683,6 +702,8 @@ document.addEventListener('click', e => {
   if (vg) { setView(vg.dataset.viewGo, { push: true }); toTools(); return; }
   const p = e.target.closest('[data-person]');
   if (p) { view = 'events'; paintView(); setQuery(p.dataset.person, { push: true }); toTools(); return; }
+  const so = e.target.closest('[data-sort]');
+  if (so) { sortKey = so.dataset.sort; return render(); }
   const j = e.target.closest('[data-jump]');
   if (j) return jumpTo(j.dataset.jump);
   if (e.target.closest('[data-clear]')) return setQuery('');
