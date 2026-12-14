@@ -132,6 +132,7 @@
     font-variation-settings: "wdth" 92, "opsz" 96; letter-spacing: -.03em;
     
   }
+  .org { margin: 0 0 14px; font-size: clamp(20px, 2.4vw, 32px); line-height: 1.1; font-weight: 700; letter-spacing: -.015em; color: var(--text-2); }
   .lede { margin: 26px 0 0; max-width: 36rem; font-size: clamp(17px, 1.45vw, 20px); line-height: 1.5; font-weight: 500; color: var(--text-2); }
   .facts { margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
   .facts span {
@@ -162,7 +163,7 @@
   /* ---------- Toolbar ---------- */
   .tools { position: sticky; top: calc(var(--top) + 70px); z-index: 35; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: var(--gap); }
   .search {
-    flex: 1 1 380px; max-width: 580px; height: 54px; border-radius: 999px; padding: 0 7px 0 20px;
+    flex: 1 1 380px; height: 54px; border-radius: 999px; padding: 0 7px 0 20px;
     display: flex; align-items: center; gap: 10px; transition: box-shadow .25s var(--ease);
   }
   .search:focus-within { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 0 0 3px rgba(220, 194, 255, .42), 0 24px 56px -24px rgba(0, 0, 0, .6); }
@@ -174,6 +175,7 @@
   .clear:active { transform: scale(.9); }
   .clear[hidden] { display: none; }
   kbd { font: 650 12px var(--font); color: var(--text-3); padding: 4px 9px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--edge); margin-right: 8px; }
+  .count:empty { display: none; }
   .search:focus-within kbd, .search.has kbd { display: none; }
 
   .seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; height: 54px; padding: 5px; border-radius: 999px; }
@@ -185,7 +187,7 @@
   .seg button { position: relative; z-index: 1; border: 0; background: none; padding: 0 22px; border-radius: 999px; font-size: 14.5px; font-weight: 650; color: var(--text-2); white-space: nowrap; transition: color .3s var(--ease), transform .1s var(--ease); }
   .seg button[aria-pressed="true"] { color: #16122a; }
   .seg button:active { transform: scale(.96); }
-  .count { margin: 0 0 0 auto; padding: 0 6px; font-size: 14.5px; font-weight: 600; color: var(--text-2); }
+  .count { width: 100%; margin: 0; padding: 0 6px; font-size: 14.5px; font-weight: 600; color: var(--text-2); }
 
   /* ---------- Event cards ---------- */
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: var(--gap); }
@@ -331,6 +333,7 @@
 
   <section class="hero">
     <div>
+      <p class="org">Washington TSA</p>
       <h1>Prestate</h1>
       <p class="lede">Every North Creek team that placed, ranked in finishing order. It updates on its own when the results sheet changes.</p>
       <p class="facts" id="facts"><span><b>–</b> events</span><span><b>–</b> placing teams</span><span><b>–</b> students</span></p>
