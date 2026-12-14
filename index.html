@@ -156,6 +156,7 @@
   .g1 { color: var(--gold-ink); background: #f2c14e; box-shadow: none; }
   .g2 { color: var(--silver-ink); background: #d3d9e2; box-shadow: none; }
   .g3 { color: var(--bronze-ink); background: #e3a16f; box-shadow: none; }
+  .gx { color: #16122a; background: #fff; box-shadow: none; font-size: 30px; font-weight: 800; line-height: 1; }
   .tally.g0 { color: var(--text-2); background: rgba(255, 255, 255, .09); box-shadow: inset 0 0 0 1px var(--edge); }
 
   /* ---------- Toolbar ---------- */
@@ -464,6 +465,9 @@ const SORTS = {
 const SORT_LABELS = [['name', 'Name A–Z'], ['firsts', 'Most 1st places'], ['medals', 'Most medals'], ['total', 'Most placements']];
 let sortKey = 'name';
 
+// Events listed without an awarded rank
+const UNRANKED_RE = /^(virtual reality|automated manufacturing)/;
+
 const PENDING_RE = /not yet in|pending|tbd|to be announced/i;
 
 function build(rows) {
@@ -478,13 +482,14 @@ function build(rows) {
     const name = clean(r[evCol]);
     if (!name) continue;
     const key = norm(name);
-    if (!map.has(key)) map.set(key, { name, id: 'ev-' + slug(name), teams: [], pending: false });
+    if (!map.has(key)) map.set(key, { name, id: 'ev-' + slug(name), teams: [], pending: false, unranked: UNRANKED_RE.test(key) });
     const ev = map.get(key);
     const members = cols.map(i => clean(r[i])).filter(Boolean);
     if (!members.length) continue;
     if (members.length === 1 && PENDING_RE.test(members[0])) { ev.pending = !ev.teams.length; continue; }
     ev.pending = false;
-    ev.teams.push({ place: ev.teams.length + 1, members });
+    // place 0 = listed but not awarded a rank
+    ev.teams.push({ place: ev.unranked ? 0 : ev.teams.length + 1, members });
   }
   // Keep the sheet's event order; ranks are the row order within each event
   const evs = [...map.values()].filter(e => e.teams.length || e.pending);
@@ -497,7 +502,7 @@ function build(rows) {
   }
   const list = [...sm.values()];
   for (const s of list) {
-    s.results.sort((a, b) => a.place - b.place || a.ev.name.localeCompare(b.ev.name));
+    s.results.sort((a, b) => (a.place || 99) - (b.place || 99) || a.ev.name.localeCompare(b.ev.name));
     s.medals = [1, 2, 3].map(p => s.results.filter(r => r.place === p).length);
     s.other = s.results.length - s.medals[0] - s.medals[1] - s.medals[2];
   }
@@ -525,11 +530,14 @@ function hl(text, ts) {
 }
 
 /* ---------- Render ---------- */
-const badge = (p, extra = '') => `<span class="badge ${p <= 3 ? 'g' + p : ''}" ${extra}><span>${p}<sup>${ord(p)}</sup></span></span>`;
+const placeWord = p => p === 0 ? 'Not ranked' : `${PLACE_WORD[p] || p + ord(p)} place`;
+const badge = (p, extra = '') => p === 0
+  ? `<span class="badge gx" ${extra}><span>~</span></span>`
+  : `<span class="badge ${p <= 3 ? 'g' + p : ''}" ${extra}><span>${p}<sup>${ord(p)}</sup></span></span>`;
 const nameBtn = (m, ts, cls = '') => `<button class="nm ${cls}" type="button" data-person="${esc(m)}" title="Show ${esc(m)}'s results">${hl(m, ts)}</button>`;
 const isFresh = id => freshAt.has(id) && Date.now() - freshAt.get(id) < FRESH_MS;
 const tallies = s => s.medals.map((n, i) => n ? `<span class="tally g${i + 1}" title="${n} × ${i + 1}${ord(i + 1)}" aria-label="${n} ${PLACE_WORD[i + 1].toLowerCase()} place${n > 1 ? 's' : ''}">${n}</span>` : '').join('')
-  + (s.other ? `<span class="tally g0" title="${s.other} × 4th or lower" aria-label="${s.other} other placement${s.other > 1 ? 's' : ''}">+${s.other}</span>` : '');
+  + (s.other ? `<span class="tally g0" title="${s.other} other placement${s.other > 1 ? 's' : ''}" aria-label="${s.other} other placement${s.other > 1 ? 's' : ''}">+${s.other}</span>` : '');
 
 function eventCard(ev, i, ts) {
   const nameHit = ts.length && matches(ev.name, ts);
@@ -537,9 +545,8 @@ function eventCard(ev, i, ts) {
     ? `<div class="waiting"><span class="badge" aria-hidden="true">…</span><div><b>Results aren't in yet</b><small>This card fills in when the sheet is updated.</small></div></div>`
     : `<ol class="ranks">${ev.teams.map(t => {
         const [cap, ...rest] = t.members;
-        const word = PLACE_WORD[t.place] || `${t.place}${ord(t.place)}`;
         return `<li class="rank ${t.place === 1 ? 'r1' : ''}">
-          ${badge(t.place, `aria-label="${word} place"`)}
+          ${badge(t.place, `aria-label="${placeWord(t.place)}"`)}
           <div class="team">
             <div class="team-top">${nameBtn(cap, ts, 'cap')}</div>
             ${rest.length ? `<div class="mates">${rest.map((m, j) => `<span>${nameBtn(m, ts)}${j < rest.length - 1 ? ',' : ''}</span>`).join(' ')}</div>` : ''}
@@ -559,7 +566,7 @@ function studentCard(s, i, ts) {
       <div class="who">${nameBtn(s.name, ts)}<small>${plural(s.results.length, 'placement')}</small></div>
       <span class="tallies">${tallies(s)}</span>
     </div>
-    <ul class="places">${s.results.map(r => `<li><button type="button" data-jump="${r.ev.id}">${badge(r.place, `aria-label="${PLACE_WORD[r.place] || r.place + ord(r.place)} place"`)}<span class="evn">${hl(r.ev.name, ts)}</span></button></li>`).join('')}</ul>
+    <ul class="places">${s.results.map(r => `<li><button type="button" data-jump="${r.ev.id}">${badge(r.place, `aria-label="${placeWord(r.place)}"`)}<span class="evn">${hl(r.ev.name, ts)}</span></button></li>`).join('')}</ul>
   </article>`;
 }
 
