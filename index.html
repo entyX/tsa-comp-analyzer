@@ -2,502 +2,300 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>North Creek TSA Tiebreakers</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0d0c1a">
+<title>North Creek TSA Prestate Results</title>
+<meta name="description" content="North Creek TSA prestate results: every placing team, ranked in finishing order, synced live from the results sheet.">
+<link rel="preload" href="assets/riverfront.jpg" as="image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=JetBrains+Mono:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&display=swap" rel="stylesheet">
 <style>
   @view-transition { navigation: auto; }
+
   :root {
-    --paper: #f2eee3;
-    --card: #fbf9f3;
-    --ink: #141414;
-    --ink-2: #4a4740;
-    --ink-3: #6f6a5e;
-    --rule: #d9d3c4;
-    --signal: #ff4f00;
-    --hilite: #ffe14d;
-    --shadow: var(--ink);
-    --card-h: 400px;
+    --text: #fff;
+    --text-2: rgba(255, 255, 255, .88);
+    --text-3: rgba(255, 255, 255, .72);
+    --edge: rgba(255, 255, 255, .16);
+    --edge-hi: rgba(255, 255, 255, .30);
+    --fill: rgba(255, 255, 255, .07);
+    --fill-hover: rgba(255, 255, 255, .12);
+    --lilac: #dcc2ff;   /* the pavilion lights */
+    --amber: #ffbd6e;   /* the clock tower */
+
+    --gold-a: #fff0b8; --gold-b: #e7ad3c; --gold-ink: #3b2700;
+    --silver-a: #f7f9fc; --silver-b: #aab5c4; --silver-ink: #1d2531;
+    --bronze-a: #ffd6b6; --bronze-b: #c47a47; --bronze-ink: #3b1b07;
+
+    /* concentric corners: outer radius = inner radius + the padding between them */
+    --pad-card: 8px;
+    --r-row: 20px;
+    --r-card: calc(var(--r-row) + var(--pad-card));
+    --pad-row: 10px;
+    --r-badge: calc(var(--r-row) - var(--pad-row));
+
+    --font: "Bricolage Grotesque", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --ease: cubic-bezier(.2, .9, .25, 1);
+    --spring: cubic-bezier(.32, 1.15, .4, 1);
+    --side: clamp(16px, 4vw, 48px);
+    --gap: clamp(14px, 1.5vw, 20px);
+    --top: max(12px, env(safe-area-inset-top));
   }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      --paper: #121211;
-      --card: #1b1a18;
-      --ink: #efeadc;
-      --ink-2: #bdb7a8;
-      --ink-3: #958f81;
-      --rule: #34322d;
-      --signal: #ff5a14;
-      --hilite: #c9a800;
-      --shadow: #ff5a14;
-    }
-  }
+
   * { box-sizing: border-box; }
-  html { background: var(--paper); }
+  html { background: #0d0c1a; -webkit-text-size-adjust: 100%; scroll-padding-top: 100px; overflow-x: clip; }
   body {
-    margin: 0; background: var(--paper); color: var(--ink);
-    font-family: Archivo, system-ui, sans-serif; font-variation-settings: "wdth" 100;
-    -webkit-font-smoothing: antialiased;
+    margin: 0; min-height: 100dvh; color: var(--text);
+    font: 450 15px/1.5 var(--font); font-optical-sizing: auto; font-variation-settings: "wdth" 100;
+    -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
   }
-  .mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
-  .wrap { max-width: 1280px; margin: 0 auto; padding: 0 20px; }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  ::selection { background: rgba(220, 194, 255, .45); color: #fff; }
+  :focus-visible { outline: 2px solid var(--lilac); outline-offset: 3px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+  /* ---------- The photo underneath: blurred in CSS, its light left to show through ---------- */
+  .scene { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: #0d0c1a; }
+  .scene img {
+    position: absolute; inset: -8%; width: 116%; height: 116%; object-fit: cover; object-position: 42% 62%;
+    filter: blur(28px) saturate(1.2) brightness(1.05);
+  }
+  .scene::after {
+    content: ""; position: absolute; inset: 0;
+    background:
+      rgba(13, 12, 26, .32);
+  }
+
+  .page { max-width: 1440px; margin: 0 auto; padding: 0 var(--side) calc(56px + env(safe-area-inset-bottom)); }
+
+  /* ---------- Glass ---------- */
+  .glass {
+    position: relative;
+    background: rgba(18, 16, 30, .62);
+    -webkit-backdrop-filter: blur(24px) saturate(180%); backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid var(--edge);
+    box-shadow: 0 12px 32px -16px rgba(0, 0, 0, .5);
+  }
+  .glass.thick { background: rgba(14, 12, 24, .72); }
 
   /* ---------- Top bar ---------- */
-  .topbar { border-bottom: 2px solid var(--ink); }
-  .topbar .wrap { display: flex; justify-content: space-between; align-items: center; height: 44px; font-size: 12px; letter-spacing: .06em; text-transform: uppercase; }
-  .live { display: inline-flex; align-items: center; gap: 10px; font-weight: 600; }
-  .blip { width: 9px; height: 9px; background: var(--signal); animation: blink 1.4s steps(2, start) infinite; }
-  .blip.err { background: var(--ink-3); animation: none; }
-  @keyframes blink { to { visibility: hidden; } }
-  .tabs { display: flex; border: 2px solid var(--ink); }
-  .tabs a { padding: 5px 12px; color: var(--ink); text-decoration: none; font-weight: 800; letter-spacing: .06em; }
-  .tabs a + a { border-left: 2px solid var(--ink); }
-  .tabs a[aria-current] { background: var(--ink); color: var(--paper); }
-  .tabs a:not([aria-current]):hover { background: var(--hilite); color: #141414; }
-  .tabs a:focus-visible { outline: 3px solid var(--signal); outline-offset: 2px; }
-
-  /* ---------- Deadline ---------- */
-  .alertbar { position: sticky; top: 0; z-index: 20; background: var(--signal); color: #fff; border-bottom: 2px solid var(--ink); }
-  .alertbar[hidden], .countdown[hidden] { display: none; }
-  .alertbar .wrap { position: relative; min-height: 44px; font: 700 13px "JetBrains Mono", monospace; letter-spacing: .06em; text-transform: uppercase; }
-  .alertbar p { margin: 0; padding: 10px 48px; min-height: 44px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px 12px; text-align: center; }
-  /* keep the sticky search bar below the banner */
-  body:has(.alertbar:not([hidden])) .controls { top: var(--ab-h, 0px); }
-  .alertbar .urgent { background: #fff; color: var(--signal); padding: 2px 6px; font-weight: 800; animation: blink 1.4s steps(2, start) infinite; }
-  .alertbar time { font-weight: 800; font-size: 15px; letter-spacing: 0; }
-  .alertbar button {
-    border: 0; border-left: 2px solid rgba(255,255,255,.45); background: transparent; color: #fff; cursor: pointer;
-    position: absolute; top: 0; right: 0; bottom: 0; width: 44px; font: 400 26px/1 "JetBrains Mono", monospace;
+  .bar {
+    position: relative; z-index: 40; margin: 12px 0 0;
+    height: 60px; padding: 6px; border-radius: 999px;
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px;
   }
-  .alertbar button:hover { background: var(--ink); color: var(--paper); }
+  .brand { display: flex; align-items: center; gap: 10px; padding-left: 10px; min-width: 0; }
+  .brand-mark { width: 30px; height: 30px; flex: none; }
+  .brand b { font-size: 15px; font-weight: 700; letter-spacing: -.005em; white-space: nowrap; }
+  .tabs { display: flex; padding: 4px; border-radius: 999px; background: rgba(0, 0, 0, .28); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); }
+  .tabs a {
+    height: 40px; padding: 0 18px; display: grid; place-items: center; border-radius: 999px;
+    color: var(--text-2); text-decoration: none; font-weight: 650; font-size: 14.5px;
+    transition: color .2s var(--ease), background-color .2s var(--ease), transform .1s var(--ease);
+  }
+  .tabs a:hover { color: #fff; background: rgba(255, 255, 255, .07); }
+  .tabs a:active { transform: scale(.96); }
+  .tabs a[aria-current] { color: #16122a; background: #fff; box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .5); }
+  .sync { justify-self: end; display: flex; align-items: center; gap: 8px; }
+  .status { display: flex; align-items: center; gap: 8px; color: var(--text-2); font-size: 13.5px; font-weight: 550; white-space: nowrap; }
+  .dot { position: relative; width: 8px; height: 8px; border-radius: 50%; background: #6ff0a8; flex: none; }
+  .dot.err { background: #ff8080; } .dot.wait { background: var(--text-3); }
+  .dot.err::after, .dot.wait::after { display: none; }
+  @keyframes ping { 0% { transform: scale(.4); opacity: .9; } 70%, 100% { transform: scale(1.6); opacity: 0; } }
+  .icon-btn {
+    width: 46px; height: 46px; border-radius: 50%; border: 0; display: grid; place-items: center;
+    background: rgba(255, 255, 255, .09); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .09), inset 0 1px 0 rgba(255, 255, 255, .14);
+    transition: background-color .2s var(--ease), transform .1s var(--ease);
+  }
+  .icon-btn:hover { background: rgba(255, 255, 255, .15); }
+  .icon-btn:active { transform: scale(.92); }
+  .icon-btn.busy svg { animation: spin .9s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
 
-  .countdown { display: inline-flex; align-items: stretch; margin-top: 22px; border: 2px solid var(--ink); background: var(--card); box-shadow: 5px 5px 0 var(--shadow); }
-  .countdown .cd-label { background: var(--signal); color: #fff; padding: 10px 14px; display: flex; flex-direction: column; justify-content: center; font: 800 11px "JetBrains Mono", monospace; letter-spacing: .12em; text-transform: uppercase; }
-  .countdown .cd-label small { font-weight: 600; letter-spacing: .04em; opacity: .9; margin-top: 3px; }
-  .cd-unit { padding: 8px 16px 6px; border-left: 2px solid var(--ink); text-align: center; }
-  .cd-unit b { display: block; font: 800 40px/1 "JetBrains Mono", monospace; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
-  .cd-unit span { font: 700 10px "JetBrains Mono", monospace; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); }
-
-  /* ---------- Masthead ---------- */
-  .masthead { padding: 44px 0 28px; display: grid; grid-template-columns: 1fr auto; gap: 28px; align-items: end; }
-  .kicker { font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); margin-bottom: 10px; }
-  .kicker b { background: var(--ink); color: var(--paper); padding: 2px 6px; margin-right: 8px; }
+  /* ---------- Hero ---------- */
+  .hero {
+    display: block;
+    padding: clamp(56px, 10vw, 128px) 0 clamp(32px, 4.5vw, 56px);
+  }
   h1 {
-    margin: 0; font-weight: 900; font-variation-settings: "wdth" 112;
-    font-size: clamp(32px, 9vw, 112px); line-height: .86; letter-spacing: -.035em; text-transform: uppercase;
+    margin: 0; font-size: clamp(68px, 13.2vw, 188px); line-height: .84; font-weight: 800;
+    font-variation-settings: "wdth" 92, "opsz" 96; letter-spacing: -.03em;
+    
   }
-  h1 span { color: var(--signal); }
+  .org { margin: 0 0 14px; font-size: clamp(20px, 2.4vw, 32px); line-height: 1.1; font-weight: 700; letter-spacing: -.015em; color: var(--text-2); }
+  .lede { margin: 26px 0 0; max-width: 36rem; font-size: clamp(17px, 1.45vw, 20px); line-height: 1.5; font-weight: 500; color: var(--text-2); }
+  .facts { margin: 18px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .facts span {
+    display: inline-flex; gap: 6px; height: 36px; padding: 0 14px; align-items: center; border-radius: 999px;
+    background: rgba(255, 255, 255, .08); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); font-size: 14px; font-weight: 550; color: var(--text-2);
+    -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  }
+  .facts b { color: #fff; font-weight: 750; font-variant-numeric: tabular-nums; }
+  .facts .wait b { color: var(--amber); }
 
-  .scores { display: grid; grid-template-columns: repeat(3, auto); border: 2px solid var(--ink); background: var(--card); }
-  .score { padding: 12px 22px 10px; border-left: 2px solid var(--ink); }
-  .score:first-child { border-left: 0; }
-  .score b { display: block; font-family: "JetBrains Mono", monospace; font-weight: 800; font-size: 40px; line-height: 1; letter-spacing: -.04em; }
-  .score span { font-size: 11.5px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
 
-  /* ---------- State qualifiers ---------- */
-  .state { display: flex; flex-direction: column; align-items: center; margin-bottom: 36px; }
-  .state-stats { display: grid; grid-template-columns: repeat(3, 1fr); width: 100%; border: 2px solid var(--ink); background: var(--card); }
-  .state-stats div { padding: 16px 12px 12px; border-left: 2px solid var(--ink); text-align: center; }
-  .state-stats div:first-child { border-left: 0; }
-  .state-stats b {
-    display: block; font-weight: 900; font-variation-settings: "wdth" 75; font-size: clamp(40px, 8vw, 72px);
-    line-height: .95; letter-spacing: -.02em;
-  }
-  .state-stats span { font: 800 12px "JetBrains Mono", monospace; letter-spacing: .14em; text-transform: uppercase; }
-  .c-blue { color: #1f5fbf; }
-  .c-red { color: #e0382b; }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .c-blue { color: #6b9fff; }
-    :root:not([data-theme="light"]) .c-red { color: #ff6a5c; }
-  }
-  .state-tag {
-    margin: -2px 0 0; padding: 8px 20px 6px; background: #ffd400; color: #141414; border: 2px solid var(--ink);
-    font-weight: 900; font-variation-settings: "wdth" 80; font-size: clamp(22px, 4vw, 34px); line-height: 1;
-    text-transform: uppercase; letter-spacing: -.005em; transform: rotate(-1.2deg); box-shadow: 4px 4px 0 var(--shadow);
-  }
+  .tallies { display: flex; gap: 4px; flex: none; }
+  .tally { min-width: 30px; height: 30px; padding: 0 8px; border-radius: 999px; display: grid; place-items: center; font-size: 14px; font-weight: 750; font-variant-numeric: tabular-nums; }
 
-  /* ---------- Placements ---------- */
-  /* light tint of the medal colour, a solid bar on the left, and a slow, faint light sweep */
-  .p1 { --medal: #e9b824; }
-  .p2 { --medal: #a7adb5; }
-  .p3 { --medal: #c97b3f; }
-  .p4 { --medal: #8e8a81; }
-  .p5 { --medal: #a8743f; }
-  .team.place {
-    position: relative; overflow: hidden;
-    background: color-mix(in srgb, var(--medal) 20%, var(--card));
-    box-shadow: inset 5px 0 0 var(--medal);
+  /* ---------- Badges ---------- */
+  .badge {
+    --size: 46px;
+    width: var(--size); height: var(--size); flex: none; border-radius: var(--r-badge);
+    display: grid; place-items: center; font-size: 20px; font-weight: 800; letter-spacing: -.03em; font-variant-numeric: tabular-nums;
+    color: #fff; background: rgba(255, 255, 255, .09); box-shadow: inset 0 0 0 1px var(--edge-hi);
   }
-  .team.place .tno { color: var(--ink); font-weight: 800; }
-  .m-team.place { border-color: var(--ink); }
-  .m-team.place header {
-    position: relative; overflow: hidden;
-    background: color-mix(in srgb, var(--medal) 28%, var(--card)); box-shadow: inset 5px 0 0 var(--medal);
-  }
-  .m-team.place header b { font-family: "JetBrains Mono", monospace; }
-  .team.place::after, .m-team.place header::after {
-    content: ""; position: absolute; inset: 0; pointer-events: none;
-    background: linear-gradient(105deg, transparent 38%, rgba(255,255,255,.38) 50%, transparent 62%);
-    transform: translateX(-110%); animation: sheen 7s ease-in-out infinite;
-  }
-  .p2::after { animation-delay: .5s; }
-  .p3::after { animation-delay: 1s; }
-  .p4::after, .p5::after { animation-delay: 1.5s; }
-  @keyframes sheen { 0%, 70% { transform: translateX(-110%); } 92%, 100% { transform: translateX(110%); } }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .team.place::after,
-    :root:not([data-theme="light"]) .m-team.place header::after { opacity: .35; }
-  }
-  @media (prefers-reduced-motion: reduce) { .team.place::after, .m-team.place header::after { display: none; } }
-  .ext { color: var(--signal); font-weight: 800; }
+  .badge sup { font-size: .5em; font-weight: 700; letter-spacing: 0; margin-left: 1px; vertical-align: .75em; line-height: 0; }
+  .g1 { color: var(--gold-ink); background: #f2c14e; box-shadow: none; }
+  .g2 { color: var(--silver-ink); background: #d3d9e2; box-shadow: none; }
+  .g3 { color: var(--bronze-ink); background: #e3a16f; box-shadow: none; }
+  .tally.g0 { color: var(--text-2); background: rgba(255, 255, 255, .09); box-shadow: inset 0 0 0 1px var(--edge); }
 
-  /* ---------- Student finder ---------- */
-  .filters { align-items: center; }
-  .finder {
-    position: relative; margin-left: auto; display: flex; align-items: center; gap: 8px; padding: 0 10px;
-    border: 2px solid var(--ink); background: var(--card); box-shadow: 3px 3px 0 var(--shadow); width: 250px;
+  /* ---------- Toolbar ---------- */
+  .tools { position: sticky; top: 0; z-index: 35; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 0; margin: -12px 0 calc(var(--gap) - 12px); }
+  .tools::before {
+    content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: calc(50% - 50vw); width: 100vw;
+    background: rgba(13, 12, 26, .9); -webkit-backdrop-filter: blur(20px) saturate(140%); backdrop-filter: blur(20px) saturate(140%);
+    border-bottom: 1px solid rgba(255, 255, 255, .1); box-shadow: 0 10px 30px -12px rgba(0, 0, 0, .6);
+    opacity: 0; transition: opacity .2s var(--ease);
   }
-  .finder input {
-    flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink);
-    font: 600 14px Archivo, sans-serif; padding: 9px 0;
+  .tools.stuck::before { opacity: 1; }
+  .tools.stuck .glass { background: rgba(255, 255, 255, .07); box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .tools.stuck .seg::after { box-shadow: none; }
+  .search {
+    flex: 1 1 380px; height: 54px; border-radius: 999px; padding: 0 7px 0 20px;
+    display: flex; align-items: center; gap: 10px; transition: box-shadow .25s var(--ease);
   }
-  .finder input::placeholder { color: var(--ink-3); }
-  .finder:focus-within { box-shadow: 3px 3px 0 var(--signal); }
-  .finder ul {
-    position: absolute; top: calc(100% + 6px); left: -2px; right: -2px; z-index: 30; margin: 0; padding: 0; list-style: none;
-    background: var(--card); border: 2px solid var(--ink); box-shadow: 5px 5px 0 var(--shadow); max-height: 340px; overflow-y: auto;
-  }
-  .finder ul[hidden] { display: none; }
-  .finder li { display: flex; justify-content: space-between; gap: 10px; align-items: baseline; padding: 9px 12px; cursor: pointer; border-bottom: 1px solid var(--rule); font-weight: 600; font-size: 14.5px; }
-  .finder li:last-child { border-bottom: 0; }
-  .finder li small { font: 600 11px "JetBrains Mono", monospace; color: var(--ink-2); white-space: nowrap; }
-  .finder li.on { background: var(--ink); color: var(--paper); }
-  .finder li.on small { color: var(--paper); }
-  .finder li mark { background: var(--hilite); color: inherit; padding: 0 1px; }
-  .finder li.on mark { color: #141414; }
-  .finder .none { cursor: default; color: var(--ink-2); font: 600 12px "JetBrains Mono", monospace; text-transform: uppercase; }
+  .search:focus-within { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), 0 0 0 3px rgba(220, 194, 255, .42), 0 24px 56px -24px rgba(0, 0, 0, .6); }
+  .search svg { flex: none; color: var(--text-2); }
+  .search input { flex: 1; min-width: 0; height: 100%; border: 0; outline: 0; background: none; font-size: 16.5px; font-weight: 550; }
+  .search input::placeholder { color: var(--text-3); }
+  .search input::-webkit-search-cancel-button { display: none; }
+  .clear { width: 40px; height: 40px; flex: none; border: 0; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, .12); transition: transform .1s var(--ease); }
+  .clear:active { transform: scale(.9); }
+  .clear[hidden] { display: none; }
+  kbd { font: 650 12px var(--font); color: var(--text-3); padding: 4px 9px; border-radius: 8px; box-shadow: inset 0 0 0 1px var(--edge); margin-right: 8px; }
+  .count:empty { display: none; }
+  .search:focus-within kbd, .search.has kbd { display: none; }
 
-  /* clickable names */
-  .pname {
-    border: 0; padding: 0; margin: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-align: left;
-    white-space: nowrap; text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 3px; text-decoration-thickness: 2px;
+  .seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; height: 54px; padding: 5px; border-radius: 999px; }
+  .seg::after {
+    content: ""; position: absolute; top: 5px; bottom: 5px; left: 5px; width: calc(50% - 5px); border-radius: 999px;
+    background: #fff; box-shadow: 0 6px 16px -6px rgba(0, 0, 0, .55); transition: transform .25s var(--ease);
   }
-  .pname:hover, .pname:focus-visible { text-decoration-color: var(--signal); outline: 0; }
+  .seg[data-view="students"]::after { transform: translateX(100%); }
+  .seg button { position: relative; z-index: 1; border: 0; background: none; padding: 0 22px; border-radius: 999px; font-size: 14.5px; font-weight: 650; color: var(--text-2); white-space: nowrap; transition: color .3s var(--ease), transform .1s var(--ease); }
+  .seg button[aria-pressed="true"] { color: #16122a; }
+  .seg button:active { transform: scale(.96); }
+  .count { width: 100%; margin: 0; padding: 0 6px; font-size: 14.5px; font-weight: 600; color: var(--text-2); }
 
-  /* ---------- Student card (same ink-and-paper style as the event cards) ---------- */
-  dialog.pcard {
-    width: min(520px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 48px); padding: 0;
-    border: 2px solid var(--ink); background: var(--card); color: var(--ink); box-shadow: 8px 8px 0 var(--shadow); overflow: hidden;
-  }
-  dialog.pcard[open] { display: flex; flex-direction: column; animation: pop .16s ease-out; }
-  dialog.pcard::backdrop { background: rgba(10,10,10,.55); backdrop-filter: grayscale(1); }
-  .pc { display: flex; flex-direction: column; min-height: 0; flex: 1; outline: 0; }
-  .pc-scroll { flex: 1; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--ink) transparent; }
-  .pc-head { display: grid; grid-template-columns: 1fr auto; border-bottom: 2px solid var(--ink); }
-  .pc-title { padding: 14px 18px 14px; min-width: 0; }
-  .pc-title .idx { display: flex; flex-wrap: wrap; gap: 4px 10px; text-transform: uppercase; }
-  .pc-title h2 {
-    margin: 6px 0 0; font-weight: 900; text-transform: uppercase; font-variation-settings: "wdth" 90;
-    font-size: clamp(24px, 6vw, 32px); line-height: .95; letter-spacing: -.02em; overflow-wrap: anywhere;
-  }
-  .pc-head .m-close { width: 56px; font-size: 28px; }
-  .pc-stats { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 2px solid var(--ink); }
-  .pc-stats div { padding: 10px 14px 9px; border-left: 2px solid var(--ink); min-width: 0; }
-  .pc-stats div:first-child { border-left: 0; }
-  .pc-stats b { display: block; font: 800 22px/1 "JetBrains Mono", monospace; letter-spacing: -.04em; white-space: nowrap; }
-  .pc-stats span { display: block; margin-top: 4px; font: 700 10px "JetBrains Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
-  .pc-stats .rk { background: var(--ink); color: var(--paper); }
-  .pc-stats .rk span { color: var(--paper); opacity: .75; }
-  .pc-sec { padding: 14px 18px 16px; border-bottom: 2px solid var(--ink); }
-  .pc-label { display: flex; justify-content: space-between; gap: 10px; font: 800 10.5px "JetBrains Mono", monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); }
-  .pc-label b { color: var(--signal); }
-  .pc-bars { position: relative; display: flex; align-items: flex-end; gap: 2px; height: 64px; margin-top: 22px; border-bottom: 2px solid var(--ink); }
-  .pc-bars i { flex: 1; background: var(--rule); min-height: 2px; }
-  .pc-bars i.me { background: var(--signal); }
-  .pc-you { position: absolute; bottom: 0; top: -4px; width: 0; border-left: 2px dashed var(--signal); transform: translateX(-1px); }
-  .pc-you b { position: absolute; top: -18px; left: 50%; transform: translateX(-50%); background: var(--signal); color: #fff; padding: 1px 5px; font: 800 9.5px "JetBrains Mono", monospace; letter-spacing: .1em; }
-  .pc-axis { display: flex; justify-content: space-between; margin-top: 5px; font: 600 10px "JetBrains Mono", monospace; color: var(--ink-3); }
-  .pc-ev { list-style: none; margin: 0; padding: 0; }
-  .pc-ev li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 18px; border-bottom: 1px solid var(--rule); }
-  .pc-ev li:last-child { border-bottom: 0; }
-  .pc-ev li.place { background: color-mix(in srgb, var(--medal) 20%, var(--card)); box-shadow: inset 5px 0 0 var(--medal); }
-  .pc-ev .pev {
-    border: 0; padding: 0; background: none; color: inherit; cursor: pointer; text-align: left;
-    font: 750 14.5px/1.25 Archivo, sans-serif; font-variation-settings: "wdth" 92; text-transform: uppercase;
-  }
-  .pc-ev .pev:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; text-decoration-color: var(--signal); }
-  .pc-ev em { font: 800 13px "JetBrains Mono", monospace; font-style: normal; white-space: nowrap; }
-  .pc-ev em.none { color: var(--ink-3); font-weight: 600; }
-  .pc-pts { padding: 9px 18px; border-top: 2px solid var(--ink); font: 600 10px "JetBrains Mono", monospace; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); }
-  .pc-actions { display: flex; flex-wrap: wrap; border-top: 2px solid var(--ink); flex-shrink: 0; }
-  .pc-actions button {
-    flex: 1 1 auto; border: 0; border-left: 2px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; padding: 12px 10px;
-    font: 800 11px "JetBrains Mono", monospace; letter-spacing: .06em; text-transform: uppercase; white-space: nowrap;
-  }
-  .pc-actions button:first-child { border-left: 0; background: var(--signal); color: #fff; }
-  .pc-actions button:first-child:hover { filter: brightness(1.1); }
-  .pc-actions button:not(:first-child):hover { background: var(--ink); color: var(--paper); }
-  .p-toast { flex-basis: 100%; padding: 7px 14px; border-top: 2px solid var(--ink); text-align: center; font: 800 11px "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: .06em; color: var(--signal); }
-  .p-toast:empty { display: none; }
-
-  /* ---------- Leaderboard ---------- */
-  .who { margin-left: auto; display: flex; gap: 10px; align-items: stretch; }
-  .who .finder { margin-left: 0; width: 180px; min-width: 0; }
-  .lb-btn span { padding: 9px 12px; }
-  .lb-btn span svg { margin-right: 2px; }
-  .lb-btn:hover span { color: var(--signal); }
-  .lb-list { list-style: none; margin: 0; padding: 0; counter-reset: none; }
-  .lb-list li { display: grid; grid-template-columns: 40px 1fr auto; align-items: center; gap: 10px; padding: 9px 18px; border-bottom: 1px solid var(--rule); }
-  .lb-list li:last-child { border-bottom: 0; }
-  .lb-list li.place { background: color-mix(in srgb, var(--medal) 20%, var(--card)); box-shadow: inset 5px 0 0 var(--medal); }
-  .lb-list .rk { font: 800 13px "JetBrains Mono", monospace; color: var(--ink-2); }
-  .lb-list li.place .rk { color: var(--ink); }
-  .lb-list .who-n { min-width: 0; }
-  .lb-list .pname { font: 700 15px/1.2 Archivo, sans-serif; white-space: normal; }
-  .lb-list small { display: block; margin-top: 2px; font: 600 10px "JetBrains Mono", monospace; letter-spacing: .04em; text-transform: uppercase; color: var(--ink-3); }
-  .lb-list em { font: 800 15px "JetBrains Mono", monospace; font-style: normal; white-space: nowrap; }
-  .lb-list em i { font: 600 10px "JetBrains Mono", monospace; font-style: normal; color: var(--ink-3); margin-left: 3px; }
-
-  /* ---------- Controls ---------- */
-  .controls {
-    position: sticky; top: 0; z-index: 10; background: var(--paper);
-    border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink);
-    display: flex; align-items: stretch; margin-bottom: 32px;
-  }
-  .search { flex: 1; display: flex; align-items: center; gap: 10px; padding: 0 16px; min-width: 0; }
-  .search svg { flex-shrink: 0; }
-  .search input {
-    flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--ink);
-    font: 600 16px Archivo, sans-serif; padding: 16px 0;
-  }
-  .search input::placeholder { color: var(--ink-3); font-weight: 500; }
-  .ctl {
-    border: 0; border-left: 2px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer;
-    font: 700 12px "JetBrains Mono", monospace; letter-spacing: .06em; text-transform: uppercase; padding: 0 18px;
-  }
-  .ctl:hover { background: var(--ink); color: var(--paper); }
-  .ctl.on { background: var(--ink); color: var(--paper); }
-  .ctl.go { background: var(--signal); color: #fff; }
-  .ctl.go:hover { filter: brightness(1.1); }
-  .ctl.go.busy { opacity: .6; }
-
-  .note { font: 600 12px "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); margin: -10px 0 18px; min-height: 14px; }
-
-  /* ---------- Filters ---------- */
-  .filters { display: flex; flex-wrap: wrap; gap: 10px; margin: -8px 0 24px; }
-  .flt {
-    display: inline-flex; align-items: stretch; border: 2px solid var(--ink); background: var(--card); color: var(--ink);
-    cursor: pointer; padding: 0; font: inherit; box-shadow: 3px 3px 0 var(--shadow); transition: transform .1s, box-shadow .1s;
-  }
-  .flt:not(.on):hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--shadow); }
-  .flt span { padding: 9px 13px; font: 700 12px "JetBrains Mono", monospace; letter-spacing: .05em; text-transform: uppercase; display: flex; align-items: center; gap: 6px; }
-  .flt small { font-weight: 600; color: var(--ink-3); letter-spacing: .02em; text-transform: none; }
-  .flt b { border-left: 2px solid var(--ink); padding: 8px 10px; font: 800 13px "JetBrains Mono", monospace; min-width: 38px; text-align: center; }
-  .flt.on { background: var(--ink); color: var(--paper); transform: translate(3px, 3px); box-shadow: 0 0 0 var(--shadow); }
-  .flt.on small { color: var(--ink-3); }
-  .flt.on b { border-color: var(--paper); }
-  .flt[data-f="competitive"].on { background: var(--signal); border-color: var(--ink); color: #fff; }
-  .flt[data-f="competitive"].on b { border-color: var(--ink); }
-  .flt[data-f="competitive"].on small { color: #ffd9c7; }
-  .flt-label { align-self: center; font: 800 11px "JetBrains Mono", monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); margin-right: 2px; }
-  .lvl { width: 9px; height: 9px; border: 2px solid currentColor; flex-shrink: 0; }
-  .lvl.c { background: var(--signal); border-color: var(--signal); }
-  .lvl.m { background: currentColor; }
-
-  /* ---------- Board ---------- */
-  .board { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 22px; padding-bottom: 64px; }
+  /* ---------- Event cards ---------- */
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: var(--gap); }
   .card {
-    height: var(--card-h); display: flex; flex-direction: column;
-    background: var(--card); border: 2px solid var(--ink); box-shadow: 5px 5px 0 var(--shadow);
-    transition: transform .12s ease, box-shadow .12s ease;
+    display: flex; flex-direction: column; border-radius: var(--r-card); padding: var(--pad-card);
+    transition: transform .4s var(--ease);
   }
-  .card:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--shadow); }
-  .card-title { cursor: pointer; }
-  .card-title:hover h2 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
-  .expand {
-    border: 0; border-left: 2px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer;
-    width: 44px; display: grid; place-items: center; padding: 0;
-  }
-  .expand:hover { background: var(--ink); color: var(--paper); }
-  .comp-tag { margin-left: 8px; color: var(--signal); font-weight: 800; }
-  .comp-tag::before { content: "▲ "; font-size: .85em; }
-  .card.over .tally { background: var(--signal); color: #fff; }
-  .card.over .tally span { color: #fff; }
+  @keyframes rise { from { opacity: 0; transform: translateY(16px) scale(.985); } }
+  .card.flash { animation: flash 1.6s var(--ease); }
+  @keyframes flash { 20% { box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 0 0 3px rgba(220, 194, 255, .85), 0 24px 64px -16px rgba(220, 194, 255, .45); } }
 
-  .size {
-    display: inline-block; margin-left: 8px; padding: 0 5px; border: 1.5px solid var(--ink-3); color: var(--ink-2);
-    font-weight: 700; line-height: 1.5;
-  }
-  .warn { color: var(--signal); font-weight: 800; }
+  .card-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; padding: 12px 10px 14px 12px; }
+  .card h2 { margin: 0; font-size: clamp(19px, 1.45vw, 22px); line-height: 1.15; font-weight: 750; letter-spacing: -.015em; text-wrap: balance; }
+  .chip { flex: none; margin-top: 1px; height: 26px; padding: 0 11px; border-radius: 999px; display: grid; place-items: center; font-size: 13px; font-weight: 650; color: var(--text-2); background: var(--fill); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); }
+  .chip.new { color: #16122a; background: var(--lilac); box-shadow: none; }
 
+  .ranks { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .rank { display: flex; align-items: flex-start; gap: 12px; padding: var(--pad-row); border-radius: var(--r-row); background: var(--fill); transition: background-color .2s var(--ease); }
+  .rank:hover { background: var(--fill-hover); }
+  .rank.r1 { background: rgba(242, 193, 78, .14); }
+  .team { flex: 1; min-width: 0; padding-top: 2px; }
+  .team-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+  .place { flex: none; font-size: 12.5px; font-weight: 650; color: var(--text-3); }
+  .r1 .place { color: #ffe2a0; }
+  .nm {
+    border: 0; background: none; padding: 0; border-radius: 4px; text-align: left; color: inherit;
+    text-decoration: underline 1.5px transparent; text-underline-offset: 3px; transition: color .15s, text-decoration-color .15s;
+  }
+  .nm:hover { color: #fff; text-decoration-color: rgba(255, 255, 255, .55); }
+  .cap { font-size: 16.5px; font-weight: 650; line-height: 1.3; color: #fff; }
+  .mates { margin-top: 3px; font-size: 15px; font-weight: 500; line-height: 1.45; color: var(--text-2); }
+  .mates span { white-space: nowrap; }
+  mark { color: #16122a; background: var(--lilac); border-radius: 4px; padding: 0 3px; margin: 0 -1px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 
-  .m-desc { padding: 16px 26px; border-bottom: 2px solid var(--ink); font-size: 15.5px; line-height: 1.6; color: var(--ink-2); max-width: none; background: var(--card); flex-shrink: 0; }
-  .m-desc[hidden] { display: none; }
-  .m-empty { border: 2px dashed var(--ink-3); padding: 48px 20px; text-align: center; font: 600 13px "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); }
+  .waiting { display: flex; align-items: center; gap: 12px; padding: 14px; border-radius: var(--r-row); background: var(--fill); color: var(--text-2); font-weight: 550; }
+  .waiting .badge { --size: 40px; color: var(--amber); }
+  .waiting b { display: block; color: #fff; font-weight: 650; }
+  .waiting small { font-size: 13.5px; }
 
-  .disclaimer {
-    display: flex; gap: 14px; align-items: baseline; margin: -8px 0 24px; padding: 12px 16px;
-    background: var(--card); border: 2px solid var(--ink); border-left: 8px solid var(--signal);
+  /* ---------- Student cards ---------- */
+  .grid.people { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); }
+  .st-head { display: flex; align-items: center; gap: 12px; padding: 10px 10px 12px 12px; }
+  .pos { flex: none; min-width: 34px; height: 34px; padding: 0 8px; border-radius: 999px; display: grid; place-items: center; font-size: 14px; font-weight: 750; color: var(--text-2); background: var(--fill); box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); font-variant-numeric: tabular-nums; }
+  .st-head .who { flex: 1; min-width: 0; }
+  .st-head .nm { font-size: 17px; font-weight: 700; color: #fff; line-height: 1.2; }
+  .st-head small { display: block; color: var(--text-3); font-size: 13px; font-weight: 500; }
+  .places { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+  .places button {
+    width: 100%; display: flex; align-items: center; gap: 12px; padding: 7px 12px 7px 7px; border: 0; border-radius: var(--r-row); text-align: left;
+    background: var(--fill); font-size: 14.5px; font-weight: 550; color: var(--text); transition: background-color .2s var(--ease), transform .1s var(--ease);
   }
-  .disclaimer[hidden] { display: none; }
-  .disclaimer b { font: 800 11px "JetBrains Mono", monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--signal); white-space: nowrap; }
-  .disclaimer p { margin: 0; font-size: 14.5px; font-weight: 500; line-height: 1.45; }
+  .places button:hover { background: var(--fill-hover); }
+  .places button:active { transform: scale(.985); }
+  .places .badge { --size: 34px; --r-badge: 13px; font-size: 15px; }
+  .places .evn { flex: 1; min-width: 0; }
+  .hits { margin-bottom: var(--gap); }
+  .hits:empty { display: none; }
+  .more { align-self: center; color: var(--text-2); font-weight: 600; padding: 0 8px; }
 
-  .card-head { display: grid; grid-template-columns: 1fr auto auto; border-bottom: 2px solid var(--ink); }
-  .card-title { padding: 12px 14px 12px; min-width: 0; }
-  .idx { font: 600 11.5px "JetBrains Mono", monospace; color: var(--ink-2); letter-spacing: .05em; }
-  .card-title h2 {
-    margin: 5px 0 0; font-size: 19px; line-height: 1.08; font-weight: 850; text-transform: uppercase;
-    font-variation-settings: "wdth" 88; letter-spacing: 0;
-    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-  }
-  .tally {
-    border-left: 2px solid var(--ink); padding: 8px 14px; min-width: 76px;
-    display: flex; flex-direction: column; justify-content: center; align-items: center;
-  }
-  .tally b { font: 800 30px/1 "JetBrains Mono", monospace; letter-spacing: -.05em; }
-  .tally span { font: 700 10.5px "JetBrains Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); margin-top: 3px; }
+  /* ---------- Empty, error, loading ---------- */
+  .empty { max-width: 560px; margin: 24px auto; padding: clamp(28px, 5vw, 48px); border-radius: var(--r-card); text-align: center; }
+  .empty h2 { margin: 0 0 8px; font-size: 26px; font-weight: 750; letter-spacing: -.015em; }
+  .empty p { margin: 0 auto; max-width: 30rem; color: var(--text-2); }
+  .empty button { margin-top: 20px; height: 46px; padding: 0 22px; border: 0; border-radius: 999px; background: #fff; color: #16122a; font-weight: 700; transition: transform .1s var(--ease); }
+  .empty button:active { transform: scale(.96); }
+  .ghost { height: 300px; border-radius: var(--r-card); background: rgba(255, 255, 255, .05); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); animation: breathe 1.8s ease-in-out infinite; }
+  @keyframes breathe { 50% { opacity: .5; } }
 
-  .teams { flex: 1; overflow-y: auto; min-height: 0; position: relative; scrollbar-width: thin; scrollbar-color: var(--ink) transparent; }
-  .teams::-webkit-scrollbar { width: 6px; }
-  .teams::-webkit-scrollbar-thumb { background: var(--ink); }
-  .team { display: grid; grid-template-columns: 46px 1fr; border-bottom: 1px solid var(--rule); }
-  .team:last-child { border-bottom: 0; }
-  .tno {
-    font: 700 13px "JetBrains Mono", monospace; color: var(--ink-3); padding: 13px 0 0 14px;
-  }
-  .team-body { padding: 12px 14px 13px 0; min-width: 0; }
-  .team:not(.place) { grid-template-columns: 14px 1fr; }
-  .team:not(.place) .team-body { grid-column: 2; }
-  .tmeta { font: 600 11px "JetBrains Mono", monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-3); margin-bottom: 6px; display: flex; gap: 8px; align-items: center; }
-  .fresh { background: var(--signal); color: #fff; padding: 1px 5px; font-style: normal; }
-  body:has(dialog[open]) { overflow: hidden; }
-  .names { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 15px; font-weight: 550; line-height: 1.4; }
-  .names span { white-space: nowrap; }
-  .names mark { background: var(--hilite); color: inherit; padding: 0 2px; box-decoration-break: clone; }
+  footer { margin-top: 44px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 20px; color: var(--text-3); font-size: 14px; font-weight: 500; }
 
-  .card-foot {
-    border-top: 2px solid var(--ink); padding: 8px 14px; display: flex; justify-content: space-between;
-    font: 600 11px "JetBrains Mono", monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2);
+  /* ---------- Sizes ---------- */
+  @media (max-width: 960px) {
+    .hero { grid-template-columns: 1fr; }
+    .count { width: 100%; order: 3; margin: 0; }
   }
-  .card-foot { align-items: center; }
-  .foot-r { display: flex; align-items: center; gap: 12px; }
-  .rubric {
-    display: inline-flex; align-items: center; gap: 6px; padding: 3px 8px; margin: -3px -6px -3px 0;
-    border: 1.5px solid var(--ink); color: var(--ink); text-decoration: none; font-weight: 800;
+  @media (max-width: 640px) {
+    html { scroll-padding-top: 90px; }
+    .bar { margin-top: var(--top); grid-template-columns: auto 1fr auto; }
+    .brand { padding-left: 6px; }
+    .brand b, .status-text { display: none; }
+    .tabs { justify-self: center; }
+    .tabs a { padding: 0 14px; font-size: 14px; }
+    .tools { padding-top: max(10px, env(safe-area-inset-top)); }
+    .search { flex-basis: 100%; max-width: none; }
+    .seg { width: 100%; }
+    kbd { display: none; }
+    .hero { padding-top: 44px; gap: 28px; }
+    .card:hover { transform: none; }
   }
-  .rubric:hover { background: var(--ink); color: var(--paper); }
-  .more { color: var(--signal); visibility: hidden; }
-  .card.overflow .more { visibility: visible; }
-
-  .msg { grid-column: 1 / -1; border: 2px dashed var(--ink-3); padding: 72px 20px; text-align: center; font: 600 13px "JetBrains Mono", monospace; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-2); }
-  .ghost { height: var(--card-h); border: 2px solid var(--rule); background: repeating-linear-gradient(-45deg, transparent 0 10px, var(--rule) 10px 11px); opacity: .6; }
-
-  /* ---------- Modal ---------- */
-  dialog.modal {
-    width: min(1160px, calc(100vw - 48px)); height: min(860px, calc(100vh - 48px)); max-width: none; max-height: none;
-    padding: 0; border: 2px solid var(--ink); background: var(--paper); color: var(--ink);
-    box-shadow: 10px 10px 0 var(--shadow); overflow: hidden;
-  }
-  dialog.modal[open] { display: flex; flex-direction: column; animation: pop .16s ease-out; }
-  dialog.modal::backdrop { background: rgba(10,10,10,.55); backdrop-filter: grayscale(1); }
-  @keyframes pop { from { transform: translate(10px, 10px); opacity: 0; } }
-  .m-rubric {
-    display: flex; align-items: center; gap: 8px; padding: 0 20px; border-left: 2px solid var(--ink); color: var(--ink); text-decoration: none;
-    font: 800 12px "JetBrains Mono", monospace; letter-spacing: .08em; text-transform: uppercase;
-  }
-  .m-rubric[hidden] { display: none; }
-  .m-rubric:hover { background: var(--ink); color: var(--paper); }
-  .m-head { display: grid; grid-template-columns: 1fr auto auto; border-bottom: 2px solid var(--ink); background: var(--card); flex-shrink: 0; }
-  .m-title { padding: 22px 26px 20px; min-width: 0; }
-  .m-title .idx { font-size: 12px; }
-  .m-title h2 {
-    margin: 6px 0 0; font-weight: 900; text-transform: uppercase; font-variation-settings: "wdth" 90;
-    font-size: clamp(28px, 4.4vw, 56px); line-height: .92; letter-spacing: -.025em;
-  }
-  .m-close {
-    border: 0; border-left: 2px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer;
-    width: 72px; font: 400 34px/1 "JetBrains Mono", monospace;
-  }
-  .m-close:hover { background: var(--signal); color: #fff; }
-  .m-stats { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: 2px solid var(--ink); background: var(--card); flex-shrink: 0; }
-  .m-stats div { padding: 12px 26px; border-left: 2px solid var(--ink); }
-  .m-stats div:first-child { border-left: 0; }
-  .m-stats b { display: block; font: 800 30px/1 "JetBrains Mono", monospace; letter-spacing: -.04em; }
-  .m-stats span { font: 700 11px "JetBrains Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); }
-  .m-stats .c { background: var(--signal); color: #fff; }
-  .m-stats .c span { color: #fff; }
-  .m-alert { display: flex; gap: 14px; align-items: baseline; padding: 12px 26px; border-bottom: 2px solid var(--ink); flex-shrink: 0; }
-  .m-alert b { font: 800 11px "JetBrains Mono", monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--ink-2); white-space: nowrap; }
-  .m-alert p { margin: 0; font-size: 15px; font-weight: 500; line-height: 1.45; }
-  .m-alert.over { background: var(--signal); color: #fff; }
-  .m-alert.over b { color: #fff; }
-  .m-body { flex: 1; overflow-y: auto; padding: 26px; scrollbar-width: thin; scrollbar-color: var(--ink) transparent; }
-  .m-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 18px; align-items: stretch; }
-  .m-team { background: var(--card); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--shadow); }
-  .m-team header { display: flex; justify-content: space-between; gap: 10px; min-height: 44px; align-items: center; border-bottom: 2px solid var(--ink); padding: 10px 14px; }
-  .m-team header b { font: 800 22px/1 "JetBrains Mono", monospace; letter-spacing: -.04em; }
-  .m-team header span { font: 600 11px "JetBrains Mono", monospace; letter-spacing: .06em; text-transform: uppercase; color: var(--ink-2); display: flex; gap: 8px; align-items: center; }
-  .m-team ol { list-style: none; margin: 0; padding: 4px 0; counter-reset: m; }
-  .m-team li { counter-increment: m; padding: 8px 14px; font-size: 16px; font-weight: 600; display: flex; gap: 12px; align-items: baseline; border-bottom: 1px solid var(--rule); }
-  .m-team li:last-child { border-bottom: 0; }
-  .m-team li::before { content: counter(m); font: 600 11px "JetBrains Mono", monospace; color: var(--ink-3); width: 12px; }
-  .m-team li mark { background: var(--hilite); color: inherit; padding: 0 2px; }
-
-  @media (max-width: 760px) {
-    /* one scroll for the whole sheet instead of a cramped inner list; header stays pinned */
-    dialog.modal { width: 100vw; height: 100dvh; border: 0; box-shadow: none; }
-    dialog.modal[open] { display: block; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
-    .m-head { position: sticky; top: 0; z-index: 2; }
-    .m-body { overflow: visible; }
-    .m-title { padding: 12px 16px; }
-    .m-title h2 { font-size: clamp(22px, 7vw, 32px); line-height: 1; }
-    .m-desc { padding: 12px 16px; font-size: 14px; }
-    .m-team li { padding: 10px 14px; }
-    .m-close { width: 60px; }
-    .m-rubric { padding: 0 14px; }
-    .m-rubric span { display: none; }
-    .m-stats div { padding: 10px 10px 8px; }
-    .m-stats b { font-size: 22px; }
-    .m-stats span { font-size: 9px; letter-spacing: .06em; }
-    .m-body { padding: 16px 16px 32px; }
-    .m-grid { grid-template-columns: 1fr; gap: 14px; }
-    .m-alert { padding: 10px 16px; }
-    .m-alert p { font-size: 14px; }
-    dialog.pcard { width: calc(100vw - 20px); max-height: calc(100dvh - 20px); box-shadow: 5px 5px 0 var(--shadow); }
-    .pc-stats div { padding: 9px 10px 8px; }
-    .pc-stats b { font-size: 18px; }
-    .pc-stats span { font-size: 9px; letter-spacing: .05em; }
-    .pc-actions button { flex-basis: 50%; }
-    .pc-actions button:nth-child(3) { border-left: 0; }
-    .pc-actions button:nth-child(n+3) { border-top: 2px solid var(--ink); }
-    .who .finder { width: auto; flex: 1; }
-    .who { width: 100%; margin-left: 0; }
-    .lb-list li { padding: 9px 14px; grid-template-columns: 34px 1fr auto; }
+  @media (max-width: 380px) {
+    .tabs a { padding: 0 11px; font-size: 13.5px; }
   }
 
-  @media (max-width: 760px) {
-    .masthead { grid-template-columns: 1fr; padding: 28px 0 22px; }
-    .scores { grid-template-columns: repeat(3, 1fr); }
-    .score { padding: 10px 12px 8px; }
-    .score b { font-size: 28px; }
-    .ctl { padding: 0 12px; }
-    .ctl.sort-b { display: none; }
-    .countdown { display: flex; }
-    .countdown .cd-label { flex: 1; }
-    .cd-unit { padding: 8px 10px 6px; }
-    .cd-unit b { font-size: 28px; }
+  /* ---------- Accessibility preferences ---------- */
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0ms !important; transition-duration: .15s !important; }
+    .card:hover { transform: none; }
+    .dot::after { display: none; }
+    @view-transition { navigation: none; }
   }
-  @media (max-width: 480px) {
-    .wrap { padding: 0 16px; }
-    .board { grid-template-columns: 1fr; }
-    .topbar .hide-sm { display: none; }
-    .countdown { flex-wrap: wrap; }
-    .countdown .cd-label { flex-basis: 100%; flex-direction: row; justify-content: space-between; align-items: baseline; gap: 8px; }
-    .cd-unit { flex: 1; }
-    .cd-unit:nth-child(2) { border-left: 0; }
-    .cd-unit b { font-size: 26px; }
+  @media (prefers-reduced-transparency: reduce) {
+    .glass, .facts span { background: rgba(22, 20, 38, .96); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  }
+  @media (prefers-contrast: more) {
+    :root { --text-2: #fff; --text-3: rgba(255, 255, 255, .88); --edge: rgba(255, 255, 255, .6); }
+    .glass { background: rgba(12, 10, 24, .92); }
   }
 </style>
 <!-- Vercel Web Analytics (only served on the Vercel deployment, so skip it elsewhere e.g. GitHub Pages) -->
@@ -512,327 +310,92 @@
 </script>
 </head>
 <body>
-<div class="alertbar" id="alertbar" role="alert" hidden>
-  <div class="wrap">
-    <p><span class="urgent">Deadline</span><span>NCTSA tiebreakers due Nov 29, 11:59 PM</span><time id="abTime"></time></p>
-    <button id="abClose" type="button" aria-label="Dismiss">×</button>
-  </div>
-</div>
-<div class="topbar">
-  <div class="wrap">
-    <span class="live"><span class="blip" id="blip"></span><span id="status">Connecting</span></span>
-    <nav class="tabs" aria-label="Pages">
-      <a href="./" aria-current="page">Tiebreakers</a>
-      <a href="prestate.html">Prestate</a>
-    </nav>
-    <span class="mono hide-sm" id="clock"></span>
-  </div>
-</div>
+<div class="scene" aria-hidden="true"><img src="assets/riverfront.jpg" alt="" fetchpriority="high"></div>
 
-<div class="wrap">
-  <header class="masthead">
-    <div>
-      <div class="kicker"><b>North Creek TSA</b>Live sign-up board</div>
-      <h1>Tie<wbr>breakers<span>.</span></h1>
-      <div class="countdown" id="countdown" hidden>
-        <div class="cd-label"><span>NCTSA tiebreakers due in</span><small>11:59 PM · Nov 29</small></div>
-        <div class="cd-unit"><b id="cdD">--</b><span>Days</span></div>
-        <div class="cd-unit"><b id="cdH">--</b><span>Hrs</span></div>
-        <div class="cd-unit"><b id="cdM">--</b><span>Min</span></div>
-        <div class="cd-unit"><b id="cdS">--</b><span>Sec</span></div>
-      </div>
+<div class="page">
+  <header class="bar">
+    <div class="brand">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="10" fill="#fff"/><path d="M9 21.5 16 9l7 12.5" fill="none" stroke="#16122a" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M12.2 17h7.6" stroke="#16122a" stroke-width="2.6" stroke-linecap="round"/></svg>
+      <b>North Creek TSA</b>
     </div>
-    <div class="scores">
-      <div class="score"><b id="sEvents">--</b><span>Events</span></div>
-      <div class="score"><b id="sTeams">--</b><span>Teams</span></div>
-      <div class="score"><b id="sPeople">--</b><span>Students</span></div>
+    <nav class="tabs" aria-label="Pages">
+      <a href="tiebreakers.html">Tiebreakers</a>
+      <a href="./" aria-current="page">Prestate</a>
+    </nav>
+    <div class="sync">
+      <span class="status" role="status" aria-live="polite"><span class="dot wait" id="dot"></span><span class="status-text" id="statusText">Connecting</span></span>
+      <button class="icon-btn" id="refresh" type="button" aria-label="Sync now" title="Sync now">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
+      </button>
     </div>
   </header>
 
-  <section class="state" aria-label="State qualifiers">
-    <div class="state-stats">
-      <div><b class="c-blue">231</b><span>Students</span></div>
-      <div><b class="c-red">149</b><span>Teams</span></div>
-      <div><b>44</b><span>Events</span></div>
+  <section class="hero">
+    <div>
+      <p class="org">Washington TSA</p>
+      <h1>Prestate</h1>
+      <p class="lede">Every North Creek team that placed, ranked in finishing order. It updates on its own when the results sheet changes.</p>
+      <p class="facts" id="facts"><span><b>–</b> events</span><span><b>–</b> placing teams</span><span><b>–</b> students</span></p>
     </div>
-    <p class="state-tag">All going to state</p>
   </section>
-</div>
 
-<div class="controls">
-  <label class="search">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg>
-    <input id="q" type="search" placeholder="Find a student or event" autocomplete="off">
-  </label>
-  <button class="ctl sort-a on" data-sort="az" type="button">A–Z</button>
-  <button class="ctl sort-b" data-sort="teams" type="button">Most teams</button>
-  <button class="ctl go" id="refresh" type="button">Sync ↻</button>
-</div>
+  <div class="tools">
+    <label class="search glass thick" id="searchBox">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
+      <span class="sr">Search students and events</span>
+      <input id="q" type="search" placeholder="Search a student or event" autocomplete="off" spellcheck="false" enterkeyhint="search">
+      <kbd aria-hidden="true">/</kbd>
+      <button class="clear" id="clear" type="button" aria-label="Clear search" hidden>
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+      </button>
+    </label>
+    <div class="seg glass thick" id="seg" data-view="events" role="group" aria-label="View">
+      <button type="button" data-view="events" aria-pressed="true">By event</button>
+      <button type="button" data-view="students" aria-pressed="false">By student</button>
+    </div>
+    <p class="count" id="count" aria-live="polite"></p>
+  </div>
 
-<div class="wrap">
-  <div class="filters" id="filters">
-    <button class="flt on" data-f="all" type="button"><span>All events</span><b id="fAll">--</b></button>
-    <button class="flt" data-f="competitive" type="button"><span><i class="lvl c"></i>Competitive <small>over state limit</small></span><b id="fCompetitive">--</b></button>
-    <button class="flt" data-f="contested" type="button"><span><i class="lvl m"></i>Contested <small>within limit</small></span><b id="fContested">--</b></button>
-    <button class="flt" data-f="uncontested" type="button"><span><i class="lvl"></i>Uncontested <small>1 team</small></span><b id="fUncontested">--</b></button>
-    <div class="who">
-    <button class="flt lb-btn" id="lbBtn" type="button" aria-haspopup="dialog"><span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square" aria-hidden="true"><path d="M4 21V13h5v8M9 21V5h6v16M15 21V9h5v12"/></svg>Leaderboard</span></button>
-    <div class="finder" id="finder">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
-      <input id="pq" type="search" placeholder="Find a student" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="pqList" aria-label="Find a student">
-      <ul id="pqList" role="listbox" hidden></ul>
-    </div>
-    </div>
-  </div>
-  <div class="disclaimer" id="disc" hidden>
-    <b>Heads up</b>
-    <p>These events have more teams signed up than the state limit allows per chapter. Teams in these events will have to compete at tiebreakers for a spot.</p>
-  </div>
-  <div class="note" id="note"></div>
-  <main class="board" id="board">
-    <div class="ghost"></div><div class="ghost"></div><div class="ghost"></div><div class="ghost"></div>
+  <div class="hits grid people" id="hits"></div>
+  <main id="main">
+    <div class="grid"><div class="ghost"></div><div class="ghost"></div><div class="ghost"></div></div>
   </main>
+
+  <footer>
+    <span>Places follow the order of the results sheet.</span>
+    <span id="foot"></span>
+  </footer>
 </div>
-
-<dialog class="modal" id="modal" aria-labelledby="mTitle">
-  <div class="m-head">
-    <div class="m-title"><div class="idx" id="mIdx"></div><h2 id="mTitle"></h2></div>
-    <a class="m-rubric" id="mRubric" hidden></a>
-    <button class="m-close" id="mClose" type="button" aria-label="Close">×</button>
-  </div>
-  <div class="m-desc" id="mDesc" hidden></div>
-  <div class="m-stats" id="mStats"></div>
-  <div class="m-alert" id="mAlert"></div>
-  <div class="m-body"><div class="m-grid" id="mGrid"></div></div>
-</dialog>
-
-<dialog class="pcard" id="lbmodal" aria-labelledby="lbTitle">
-  <div class="pc" id="lbCard" tabindex="-1"></div>
-</dialog>
-
-<dialog class="pcard" id="pmodal" aria-labelledby="pName">
-  <div class="pc" id="pCard" tabindex="-1"></div>
-</dialog>
 
 <script>
-const SHEET_ID = '16X65GLzIA5s6ezHNIKV4trU3MqDy9xNts94ChPI_cTg';
-const REFRESH_MS = 30_000;
+const SHEET_ID = '1opUBF9yXHUXsn9YfNvX6sDE6boZ4Zk6miXf1wSPKRiE';
+const GID = '977696263';
+const REFRESH_MS = 60_000;
+const FRESH_MS = 10 * 60_000;
 
 const $ = id => document.getElementById(id);
-const clean = s => (s || '').replace(/\s+/g, ' ').trim();
-const norm = s => clean(s).toLowerCase();
-let events = [];          // [{ name, teams: [{ members, key }] }]
-let lastRaw = '';
-let seenTeams = null;     // team keys from previous load, to mark new ones
-let newTeams = new Set();
-let lastSync = null;
-let sortMode = 'az';
-let filterMode = 'all';   // all | competitive | contested | uncontested
-let openKey = null;       // event shown in the modal
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const clean = s => String(s ?? '').replace(/\s+/g, ' ').trim();
+const norm = s => clean(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const slug = s => norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const ord = n => { const v = n % 100; return (v >= 11 && v <= 13) ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th'); };
+const PLACE_WORD = ['', 'First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth', 'Ninth', 'Tenth'];
+const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Second tab of the sheet: per-event state limits ("State Limit (per Chapter)")
-const LIMITS_GID = '1819135025';
-let limits = new Map();   // matchKey -> { limit, type, size }
-// Per-chapter limits that override whatever the sheet says
-const LIMIT_OVERRIDES = {
-  'Structural Design and Engineering': 5,
-  'Artificial Intelligence (AI)': 4,
-  'Architectural Design': 4,
-  'Audio Podcasting': 4,
-  'Automated Manufacturing Systems': 4,
-  'CAD 2D, Architecture': 5,
-  'CAD 3D, Engineering': 4,
-  'Cybersecurity': 3,
-  'Debating Technology Issues': 3,
-  'Digital Video Production': 4,
-  'Extemporaneous Speech': 3,
-  'Flight Endurance': 4,
-  'Forensic Science': 4,
-  'Future Technology Teacher': 4,
-  'Hybrid Racer XL': 4,
-  'Interior Design': 4,
-  'On Demand Video': 3,
-  'Promotional Design': 4,
-  'Robotics': 4,
-  'Software Development': 4,
-  'STEM Mass Media': 3,
-  'Technology Problem Solving': 3,
-  'Transportation Modeling': 5,
-  'Video Game Design': 4,
-  'Virtual Reality Visualization (VR)': 4,
-  'Vlogging': 5,
-};
+let events = [], students = [];
+let view = 'events', q = '', lastSync = null, lastSig = '', animateNext = true, shownHits = '';
+const evSigs = new Map(), freshAt = new Map();
 
-// Competitive = more teams than the state limit (tiebreakers needed),
-// uncontested = a single team, contested = everything in between.
-const level = e => e.limit != null && e.teams.length > e.limit ? 'competitive'
-  : e.teams.length === 1 ? 'uncontested' : 'contested';
-
-// Loose name match so "Artificial Intelligence (AI)" == "Artificial Intelligence",
-// plus aliases where the chapter sheet uses a different name than national TSA.
-const ALIASES = {
-  computeraideddesign2darchitecture: 'computeraideddesignarchitecture',
-  computeraideddesign3dengineering: 'computeraideddesignengineering',
-  debatingtechnologyissues: 'debatingtechnologicalissues',
-  virtualrealityvisualization: 'virtualrealitysimulation',
-};
-const matchKey = s => {
-  const k = clean(s).toLowerCase().replace(/\(.*?\)/g, '').replace(/&/g, 'and').replace(/[^a-z0-9]/g, '');
-  return ALIASES[k] || k;
-};
-
-// In-school tiebreaker results (from the "TSA Tiebreaker Results North Creek 2026-27" video).
-// Keyed by the event name as it appears in the sign-up sheet; one entry per place, 1st first.
-const RESULTS = {
-  'Animation': ['Tejas Sunke', 'Samhitha Nekkanty', 'Suhruth Iyer, Tejdeep Kolli, Shreyans Jain'],
-  'Animatronics': ['Rishi Kumpatla, Atishay Gupta, Adyan Ali', 'Pranav Gottumukkala, Abhinav Gottumukkala, Arsh Jain', 'Hemanth Irava, Anish Saravanane, Sriyansh Gavarraju'],
-  'Architectural Design': ['Krish Shah, Vihaan Singh, Arul Saravanan, Sankeerth Vallapureddy', 'Riddhesh Jaini, Rithwik Bhimanadhuni, Rithwik Rajashekara, Vyom Joshi', 'Anish Saravanane, Rohan Koppuravuri, Nikhil Ramkumar, Karthik Yakkali', 'Jaeyoon Kim, Soumil Pole, Vivaan Pole, Aarav Patil'],
-  'Artificial Intelligence': ['Shaurya Sahdev, Rayan Alam', 'Vyom Joshi, Ronit Agarwal', 'Videep Mannava, Sybe Hofman', 'Viraat Nellutla, Ryan Wang'],
-  'Audio Podcasting': ['Shresta Srinivasa, Anshika Vinnakota, Anaya Borade, Sashvitha Poobalan', 'Gautham Manigantan, Joel Bijoy, Aayush Pant, Harshi Abburi', 'Anna Abraham, Anusha Date, Jaithra Putane, Dhriti Burugupalli, Ishaan Agarwal', 'Samuel Kopp, Keerth Kotha, Sreehaas Adabala'],
-  'Biotechnology Design': ['Nishad Satghare, Ruhaan Sidhu, Vihaan Singh, Arul Saravanan, Videep Mannava, Advaith Koushik', 'Muhammad Koul, Tejas Sunke, Viraat Nellutla', 'Meenakshi Eashwar, Shravya More, Sanjana Krishnan'],
-  'Board Game Design': ['Joshita Munnangi, Anshika Vinnakota, Anisha Datta, Vaibhu Lakkakula', 'Aayush Sowmya, Suhruth Iyer', 'Chatur Paruchuri, Timmy Hu, Kashyap Vellore, Siddharth Karkera'],
-  'Catapult': ['Nathan Parcon, Nilay Lakhani, Auden Chang', 'Madhav Bansal, Soumil Pole, Vivaan Pole, Adyan Ali', 'Rithwik Bhimanadhuni, Kunwoo Lee, Jai Agarwal, Sreehaas Adabala'],
-  'Childrens Stories': ['Nayana Surisetti, Varenya Pothukuchi, Kavya Subramanian', 'Rohan Devineni, Taran Sidana, Rishik Venkatesh, Nishanth Nandakumar', 'Krish Shah, Lasya Vadakuppa, Aashini Ramesh, Tanvi Kuttuva, Akshita Burra, Krithi Grandhe'],
-  'Computer-Aided Design 2D, Architecture': ['Ali Mirza', 'Kanha Sharma', 'Shahaan Dhebar', 'Nishka Bansal'],
-  'Computer-Aided Design 3D, Engineering': ['Andy Zhang', 'Pranav Malladi', 'Riddhesh Jaini', 'Noli Bruk'],
-  'Concept Art': ['Sahithya Vellanki', 'Beikun Hu', 'Shravya More'],
-  'Cybersecurity': ['Videep Mannava, Nolan Lance, Yocheng Liao, Stone Zhou', 'Rithwik Bhimanadhuni, Rithwik Rajashekara, Suluv Vaish', 'Abhi Kaki, Evan Wang, Hiranmay Kuntumalla, Adhu Manikandan'],
-  'Data Science and Analytics': ['Nishad Satghare, Sujan Saravanan', 'Samhitha Nekkanty', 'Vyom Joshi, Ronit Agarwal'],
-  'Debating Technology Issues': ['Jiya Gupta, Jaithra Putane', 'Shrita Palla, Ananya Mallick', 'Neel Khilnani, Keyan Shah'],
-  'Digital Video Production': ['Keyan Shah, Aadhav Iyer, Max Trepp, Neil James, Rithwik Bhimanadhuni, Kunwoo Lee', 'Connor Huang, Nithilan SasiKumar, Jaithra Putane, Joel Bijoy, Harnek Singh, Sreehaas Adabala', 'Anish Thalanki, Himai Kumar Gurrala, Shreyan Gurram, Vihaan Balabadra', 'Ananya Meduri, Mukhil Dhanasekar, Aarush Patil, Avisha Agrawal, Saisha Agarwal'],
-  'Dragster Design': ['Avi Palaskar', 'Himai Kumar Gurrala', 'Will Prangley'],
-  'Drone Challenge': ['Shaurya Dattani, Tejdeep Kolli, Dhruv Ranjan, Anushthan Rawal, Rishit Kharbanda, Sriyansh Gavarraju', 'Samuel Joseph Thommana, Aaditya Periannan, Shaaz Alicherry, Arnav Boyed, Quinlan Pradana, Muhammad Nyel', 'Tej Simha Tummapudi, Aakash Bothra'],
-  'Engineering Design': ['Nishad Satghare, Ruhaan Sidhu, Madhav Bansal, Vihaan Singh', 'Suhrit Goyal, Trishul Reddy Bodala', 'Vedant Gopalan, Om Kharade, Neel Khilnani, Arul Saravanan', 'Nita Swadesh, Priyanka Vara, Riya Ageeru', 'Gyandeep Kintali, Pranav Sharma, Aaryan Panuganti, Ryan Wang'],
-  'Extemporaneous Speech': ['Aashini Ramesh', 'Anahata Guha', 'Samick Churi'],
-  'Fashion Design and Technology': ['Bhadra Pillai, Nita Swadesh', 'David Sun, Layahari Pradeep, Saniru Egodagamage, Lalith Senthil', 'Sashvitha Poobalan, Anaya Borade'],
-  'Flight Endurance': ['Meher Aryan Buruguru', 'Sushanth Vegineti', 'Visagan Saravanan'],
-  'Forensic Science': ['Avisha Agrawal, Saisha Agarwal', 'Vanshika Kalluri, Chloe Lee', 'Nikhil Tummapudi, Aaryan Krishnan', 'David Sun, Layahari Pradeep'],
-  'Future Technology and Engineering Teacher': ['Riddhesh Jaini', 'Snigdha Sri Garlapati', 'Sana Shaik', 'Rajit Sen'],
-  'Hybrid Racer XL': ['Saatvik Patel, Vyom Joshi, Pranav Malladi, Meher Aryan Buruguru', 'Vihan Lella, Suhaan Jaiswal, Avyukt Agarwal, Naitik Patni', 'Vivaan Singh, Anish Thalanki, Visagan Saravanan, Shreyan Gurram', 'Mikail Ahmed, Aryaman Rao, Yusuf Abbasi'],
-  'Interior Design': ['Arul Saravanan, Lasya Vadakuppa', 'Vedant Gopalan, Tanvi Kuttuva', 'Nayana Surisetti, Varenya Pothukuchi', 'Ananya Lingampalli, Sahasra Chigurupati'],
-  'Infographic': ['Nishka Bansal', 'Rithwik Bhimanadhuni', 'Krithi Grandhe'],
-  'Manufacturing Prototype': ['Nishad Satghare, Rayan Alam, Keyan Shah, Neel Khilnani, Om Kharade, Shaurya Sahdev', 'Pranav Gottumukkala, Arsh Jain, Krish Varrier, Shrey Shah, Siddharth Evani, Abhinav Gottumukkala', 'Devansh Rastogi, Rohan Koppuravuri, Karthik Yakkali'],
-  'Music Production': ['Matthew Song', 'Auden Chang, Riku Wabiko', 'Aarush Patil'],
-  'On Demand Video': ['Connor Huang, Nithilan SasiKumar, Jaithra Putane, Joel Bijoy, Harnek Singh, Neil James', 'Natalie Ho, Melanie Ho, Disha Puradkar, Carolyn Xu', 'Aaditya Periannan, Jonathan Chen, Sanshray Chundru'],
-  'Photographic Technology': ['Niya Aslam', 'Aditi Sanwal', 'Suhruth Iyer'],
-  'Prepared Presentation': ['Tej Simha Tummapudi', 'Sneha Sankar'],
-  'Promotional Design': ['Shresta Srinivasa', 'Anika Bhandari', 'Ananya Lingampalli', 'Sahasra Chigurupati'],
-  'Robotics': ['Pranav Malladi, Saatvik Patel, Meher Aryan Buruguru', 'Charik Malik, Aarush Pathki, Bilal Iftikhar', 'Avaneesh Vijayaraj, Aarush Patel Vemula, Srivar Desai'],
-  'Silent Film': ['Kody Choi, Rishik Birru, Joel Bijoy, Aayush Pant, Gautham Manigantan, Jaithra Putane', 'Sahithya Vellanki, Aarna Vinay', 'Seth Han, Kunwoo Lee, Akshat Kumar'],
-  'Software Development': ['Aryaman Rao, Mikail Ahmed, Nishad Satghare, Reyansh Kuntawar, Saatvik Patel, Satwik Mannepalli', 'Ronit Agarwal, Rayan Alam, Shaurya Sahdev, Vyom Joshi, Sujan Saravanan, Vedant Gopalan', 'Viraat Nellutla, Gautham Manigantan, Aayush Pant, Shaurya Gera, Shaurya Bansal, Anvith Neelam', 'Shresta Srinivasa, Snigdha Sri Garlapati'],
-  'STEM Mass Media': ['Akshita Burra, Aahna Dattkaya, Aashini Ramesh', 'Keyan Shah, Neel Khilnani, Neil James', 'Connor Huang, Ruhaan Sidhu, Matthew Song'],
-  'Structural Design and Engineering': ['Max Trepp, Aadhav Iyer', 'Nishtha Priya, Ajooni Dhanoa', 'Shaurya Dattani, Tejdeep Kolli', 'Ahana Ghatuparthi, Laasya Vemulapalli', 'Shahaan Dhebar, Adhyan Rangole'],
-  'Technology Bowl': ['Calvin Widjaja, Lalith Senthil, Max Trepp'],
-  'Technology Problem Solving': ['Sneha Sankar, Rithvikh Kumar', 'Aarush Pathki, Shayantam Singh', 'Riddhesh Jaini, Aaryan Panuganti'],
-  'Transportation Modeling': ['Om Kharade', 'Saatvik Patel', 'Akshaj Varma Jeenagiri', 'Sanshray Chundru', 'Mikail Ahmed'],
-  'Video Game Design': ['Shaurya Sahdev, Rithwik Rajashekara, Aarush Sengupta, Ronit Agarwal, Vyom Joshi, Rayan Alam', 'Nathan Parcon, Nilay Lakhani, Reyansh Sahoo, Vihaan Balabadra, Aarush Pathki, Riku Wabiko', 'Videep Mannava, Nolan Lance, Saniru Egodagamage, Stone Zhou, Yocheng Liao, David Sun', 'Arun Manukonda, Akshaj Varma Jeenagiri, Karthik Ravuru, Shantanu Baliyan'],
-  'Vlogging': ['Ryan Wang, Harnek Singh, Joel Bijoy, Gordon Zhang', 'Sarayu Nukala, Gautham Manigantan, Jaithra Putane', 'Krishna Gupta, Avi Palaskar, Harshit Singh, Jaisathvik Nara', 'Shaurya Bansal, Connor Huang, Adit Agarwal, Sankeerth Vallapureddy, Krish Shah, Samick Churi', 'Gagana R, Nitya Anand'],
-  'Webmaster': ['Reyansh Kuntawar, Madhav Bansal, Advaith Koushik, Connor Huang, Shreya Battula, Saatvik Patel', 'Viraat Nellutla, Aayush Pant, Gautham Manigantan, Tej Simha Tummapudi, Nikhil Tummapudi, Harshi Abburi'],
-};
-const RESULTS_BY_KEY = new Map(Object.entries(RESULTS).map(([k, v]) => [matchKey(k), v.map(p => p.split(/\s*,\s*/))]));
-const ordinal = n => ['st', 'nd', 'rd'][n - 1] || 'th';
-
-// Same person if the names match, or first and last names match (ignores middle names/extra spaces)
-function samePerson(a, b) {
-  a = norm(a).replace(/[^a-z ]/g, ''); b = norm(b).replace(/[^a-z ]/g, '');
-  if (a === b) return true;
-  const A = a.split(' '), B = b.split(' ');
-  return A[0] === B[0] && A.at(-1) === B.at(-1);
-}
-
-// Tag each signed-up team with its place; placements with no matching team become extra rows.
-// Returns the rows to show: placed teams in place order, then everyone else in sign-up order.
-function withPlaces(e) {
-  const places = RESULTS_BY_KEY.get(e.mk);
-  for (const t of e.teams) delete t.place;
-  if (!places) return e.teams;
-  const placed = [];
-  places.forEach((names, i) => {
-    let best = null, bestScore = 0;
-    for (const t of e.teams) {
-      if (t.place) continue;
-      const score = names.filter(n => t.members.some(m => samePerson(m, n))).length;
-      if (score > bestScore) { best = t; bestScore = score; }
-    }
-    if (best && bestScore * 2 >= names.length) { best.place = i + 1; placed.push(best); }
-    else placed.push({ members: names, key: e.key + '|place' + (i + 1), place: i + 1, extra: true });
-  });
-  placed.sort((a, b) => a.place - b.place);
-  return [...placed, ...e.teams.filter(t => !t.place)];
-}
-
-function buildLimits(rows) {
-  const header = rows[0].map(h => clean(h).toLowerCase());
-  const col = re => header.findIndex(h => re.test(h));
-  const ev = col(/^event/), lim = col(/limit/), type = col(/^type/), size = col(/members/);
-  const map = new Map();
-  for (const r of rows.slice(1)) {
-    if (!clean(r[ev])) continue;
-    const n = parseInt(r[lim], 10);
-    // "Unlimited, 5 Max advance" → no chapter cap (never needs a tiebreaker)
-    const limit = /unlimited/i.test(r[lim]) ? Infinity : Number.isFinite(n) ? n : null;
-    map.set(matchKey(r[ev]), { name: clean(r[ev]), limit, limitText: clean(r[lim]), type: clean(r[type]), size: clean(r[size]) });
-  }
-  for (const [name, limit] of Object.entries(LIMIT_OVERRIDES)) {
-    const mk = matchKey(name), info = map.get(mk);
-    map.set(mk, { name, type: '', size: '', ...info, limit, limitText: String(limit) });
-  }
-  return map;
-}
-
-// Team size range from the sheet's "# of members" ("2-6") or type ("Individual")
-function sizeOf(info) {
-  if (!info) return null;
-  const m = info.size.match(/(\d+)\s*[-–]\s*(\d+)/);
-  if (m) return { min: +m[1], max: +m[2] };
-  if (/^\d+$/.test(info.size)) return { min: +info.size, max: +info.size };
-  if (/^individual$/i.test(info.type)) return { min: 1, max: 1 };
-  return null;
-}
-const sizeLabel = s => !s ? '' : s.max === 1 ? 'Individual' : s.min === s.max ? `${s.min} per team` : `${s.min}–${s.max} per team`;
-const sizeShort = s => !s ? '' : s.max === 1 ? 'Solo' : s.min === s.max ? `${s.min}` : `${s.min}–${s.max}`;
-
-// National TSA high school events (tsaweb.org, 2027/2028 guide): n = name, c = categories, d = description
-const NATIONAL = [{"n":"Animatronics","c":["STEM & the Arts"],"d":"To address the annual design challenge, participants exhibit and demonstrate their knowledge of mechanical and control systems by creating an animatronic device with a specific purpose (i.e., communicate an idea, entertain, demonstrate a concept, etc.) that includes sound, lights, and an appropriate surrounding environment (a display)."},{"n":"Architectural Design","c":["Architecture & Construction"],"d":"In response to the annual design challenge, participants develop a set of architectural plans and related materials, and construct both a physical and computer-generated model and virtual walkthrough to accurately depict their design. Semifinalists deliver a presentation and participate in an interview."},{"n":"Artificial Intelligence","c":["Computer Science & IT"],"d":"Applying leadership and 21st century skills, participants demonstrate knowledge of artificial intelligence (AI) concepts, models, and best practices by completing a test to qualify for semifinals. Semifinalist teams solve an onsite problem(s) using a generative artificial intelligence (GenAI) tool. Completed solutions are objectively measured to determine the best solution for the stated problem."},{"n":"Audio Podcasting","c":["Communications"],"d":"Participants use digital audio technology to create original content for a podcast piece that addresses the annual theme. The podcast must feature high level storytelling techniques, voice acting, and folly sound effects; the full entry must include documentation of the podcast development process and elements. Semifinalists participate in an interview."},{"n":"Automated Manufacturing Systems","c":["Computer Science & IT","Technology & Research"],"d":"Applying leadership and 21st century skills, participants collaborate to engineer and prototype an automated manufacturing system to solve a production problem. Teams analyze the prompt, build a sensor-based mechatronic solution, program the automation logic, document the mechanical and software design, and create instructions for judges to operate the system."},{"n":"Biotechnology Design","c":["Technology & Research"],"d":"Participants select a contemporary biotechnology problem that addresses the annual theme and demonstrates understanding of the topic through documented research, the development of a solution, a display (including an optional model or prototype), and an effective multimedia presentation. Semifinalists deliver a presentation and participate in an interview."},{"n":"Board Game Design","c":["STEM & the Arts"],"d":"Participants develop, build, and package a board game that focuses on a subject of their choice. Creative packaging, and the instructions, pieces, and cards associated with the pilot game will be evaluated. Semifinalists set up the game, demonstrate how the game is played, explain the game's features, and discuss the design process."},{"n":"Chapter Team","c":["Leadership"],"d":"Participants take a parliamentary procedure test to qualify for the semifinal round of competition. Semifinalists conduct an opening ceremony, items of business, parliamentary actions, and a closing ceremony."},{"n":"Children's Stories","c":["Communications"],"d":"In response to the annual theme, participants create an illustrated children's story of artistic, instructional, and social value, and submit documentation related to the development of the physical storybook. Semifinalists read their story aloud and participate in an interview."},{"n":"Computer-Aided Design (CAD), Architecture","c":["Architecture & Construction"],"d":"Participants use complex computer graphic skills, tools, and processes to respond to a design challenge in which they develop representations of architectural subjects, such as foundation and/or floor plans, and/or elevation drawings, and/or details of architectural ornamentation or cabinetry. The solution to the design challenge and participant answers in an interview are evaluated."},{"n":"Computer-Aided Design (CAD), Engineering","c":["Architecture & Construction"],"d":"Participants use complex computer graphic skills, tools, and processes to respond to a design challenge in which they develop three-dimensional representations of engineering subjects, such as a machine part, tool, device, or manufactured product. The solution to the design challenge and participant answers in an interview are evaluated."},{"n":"Cybersecurity","c":["Computer Science & IT"],"d":"Applying leadership and 21st century skills, participants respond to a cybersecurity challenge by identifying a breach in computer security via “Capture the Flag” games. Areas of challenge might include exploit development, digital puzzles, cryptography, reverse engineering, binary analysis, mobile security, etc. Participants must accurately address a series of on-site problems within a specified, limited amount of time."},{"n":"Data Science and Analytics","c":["Computer Science & IT"],"d":"Participants identify a societal issue, collect or compile data from various sources about the issue, and then produce documentation and a digital scientific poster about their findings. Semifinalists create a synopsis and digital visual representation of a data set provided in an onsite challenge."},{"n":"Debating Technological Issues","c":["Communications"],"d":"Participants research the annual topic and subtopics and prepare for a debate against a team from another chapter. Teams are instructed to take either the pro or con side of a selected subtopic, submit a summary of references, and use their research to support their assigned position. The quality of a team's debate determines semifinalists and finalists."},{"n":"Digital Video Production","c":["STEM & the Arts"],"d":"Participants develop and submit a digital video and a documentation portfolio (including such items as a storyboard, script, summary of references and sources, and equipment list) that reflects the annual theme. Semifinalists participate in an interview."},{"n":"Dragster Design","c":["Manufacturing & Transportation"],"d":"Participants design, draw, and construct a CO2-powered dragster that adheres to specifications, design and documentation requirements, and the annual theme. Semifinalists compete in a double-elimination race and participate in an interview."},{"n":"Drone Challenge (UAV)","c":["Manufacturing & Transportation"],"d":"Participants design, build, assemble, document, and test fly an open-source Unmanned Arial Vehicle (UAV) according to the stated annual theme/problem specifications. The required documentation portfolio must include elements such as a photographic log, wiring schematics, and a description of the programming software used. Semifinalists participate in an interview."},{"n":"Engineering Design","c":["STEM (General)"],"d":"Participants develop a solution to an annual theme that is based on a specific challenge noted by the National Academy of Engineering (NAE) in its compilation of the grand challenges for engineering in the 21st century. The solution will include a documentation portfolio, a display, and a model/prototype. Semifinalists deliver a presentation and participate in an interview."},{"n":"Extemporaneous Speech","c":["Leadership"],"d":"Participants select a technology-related or TSA topic from among three topic cards and prepare and give a three-to-five-minute speech that communicates their knowledge of the chosen topic. The quality of the speech determines advancement to the semifinalist level of competition, for which an identical competition procedure is followed to determine finalists."},{"n":"Fashion Design and Technology","c":["STEM & the Arts"],"d":"To address the annual theme, participants demonstrate expertise in fashion design principles by creating a wearable garment, garment patterns, and a documentation portfolio. Semifinalist teams present their garment designs (worn by team models), discuss the design process with evaluators, and respond to interview questions."},{"n":"Flight Endurance","c":["Manufacturing & Transportation"],"d":"Participants design, build, fly, and adjust (trim) a rubber-band powered model aircraft to make long endurance flights inside a contained airspace. Documentation (including elements such as attributes of the model design, drawings, and an analysis of the trim modifications), an inspection of the model and the required model flight box, and official times for two flights are aspects of the evaluation"},{"n":"Forensic Science","c":["Technology & Research"],"d":"Participants take a test of basic forensic science to qualify for the semifinal round of competition. Semifinalists examine a mock crime scene and demonstrate their knowledge of forensic science through crime scene analysis, with the findings synthesized in a written report/analysis."},{"n":"Future Technology Teacher","c":["Leadership"],"d":"Participants research a developing technology, prepare a video showing an application of the technology in the classroom, and create a lesson plan/activity that features the application and connects to the Standards for Technological and Engineering Literacy (STEL), as well as STEM initiatives and integration. Semifinalists demonstrate the lesson plan and answer questions about their presentation."},{"n":"Hybrid Racer XL","c":["Manufacturing & Transportation"],"d":"Hybrid Racer XL provides a hands-on opportunity for participants to apply science, technology, engineering, and mathematics (STEM) concepts - as well as leadership and 21st century skills such as creativity, teamwork, and problem-solving skills - as they design (according to annual requirements, if any), construct, and race a dual-powered (solar and battery) car."},{"n":"Interior Design","c":["Architecture & Construction"],"d":"Applying leadership and 21st century skills, participants develop a color sample and material design board(s) used by interior designers to plan an overall cohesive design based on an annual challenge. Participants must demonstrate an understanding of and aptitude for interior design, developing design boards, and presenting a design interpretation."},{"n":"Manufacturing Prototype","c":["Manufacturing & Transportation"],"d":"Participants design, fabricate, and use Computer Integrated Manufacturing (CIM) to create a product that addresses the annual theme. A documentation portfolio and the completed product prototype are submitted for evaluation. Semifinalists give a product “sales pitch” and demonstration."},{"n":"Music Production","c":["STEM & the Arts"],"d":"Participants produce an original musical piece that reﬂects the annual theme on the TSA website under Themes & Problems. The quality of the musical piece and required documentation (including elements such as a plan of work, self-evaluation, and a list of hardware, software, and instruments used) determines advancement to the semifinal level of competition, during which semifinalist participants are interviewed."},{"n":"On Demand Video","c":["STEM & the Arts"],"d":"Once participants receive the challenge details (required criteria, such as props and a line of dialogue) at the national TSA conference, they have 36 hours to produce a 60-second film that showcases video skills, tools, and communication processes. The quality of the completed video production determines the finalists."},{"n":"Photographic Technology","c":["STEM & the Arts"],"d":"Participants produce a photographic portfolio - demonstrating expertise in photo and imaging technology processes - to convey a message based on the annual theme. Semifinalists have 24 hours to complete a portfolio of photos (with required documentation) taken onsite at the national TSA conference. Finalists are determined based on the quality of the semifinal portfolio, the portfolio presentation, and interview responses."},{"n":"Prepared Presentation","c":["Leadership"],"d":"Participants deliver a three-to-five-minute oral presentation related to the current national TSA conference theme. Both semifinalists and finalists are determined based on the quality of the presentation and the appropriate use and content of the accompanying required slide deck."},{"n":"Promotional Design","c":["Communications"],"d":"Participants use computerized graphic communications layout and design skills to produce a promotional resource packet. The resource must address the annual theme/problem and include at least four printed publication items and required documentation. Semifinalists demonstrate publishing competency in an onsite technical design challenge."},{"n":"Robotics","c":["Manufacturing & Transportation"],"d":"Participants design, build, document, and test a robot assembled using open-sourced parts according to stated specifications and to meet the challenge of the yearly theme/problem."},{"n":"Software Development","c":["Computer Science & IT"],"d":"Participants use their knowledge of cutting-edge technologies, algorithm design, problem-solving principles, effective communication, and collaboration to design, implement, test, document, and present a software development project of educational or social value. Both semifinalists and finalists are determined based on the quality of the presentation and project."},{"n":"STEM Mass Media","c":["Communications"],"d":"In response to an annual theme, participants use written and verbal communication skills to convey a news story in both a video broadcast (preliminary round) and a digital written format (semifinal round). Participants must demonstrate a strong understanding of journalism etiquette and the common practices of the field of mass media."},{"n":"Structural Design and Engineering","c":["Architecture & Construction"],"d":"Participants apply the principles of structural engineering to design and construct a structure that complies with the annual challenge. An assessment of the required documentation and the destructive testing of the structure (to determine its design efficiency) determine both semifinalists and finalists."},{"n":"Technology Bowl","c":["Leadership"],"d":"Participants demonstrate their knowledge of TSA and concepts addressed in technology content standards by completing an objective test. Semifinalist teams participate in a question/response, head-to-head, team competition."},{"n":"Technology Problem Solving","c":["STEM (General)"],"d":"Participants use problem-solving skills to design and construct a finite solution to a challenge provided onsite at the conference. Solutions are evaluated at the end of 90 minutes using measures appropriate to the challenge, such as elapsed time, horizontal or vertical distance, and/or strength."},{"n":"Transportation Modeling","c":["Manufacturing & Transportation"],"d":"Participants research, design, and produce a scale model of a vehicle that complies with the annual design problem. A display for the model and a documentation portfolio – containing elements such as a description of the vehicle, photographs and commentary detailing the vehicle production, and technical illustrations – are required. Semifinalists participate in an interview."},{"n":"Video Game Design","c":["Computer Science & IT","STEM (General)"],"d":"Participants design, build, and launch an E-rated online video game – with accompanying required documentation - that addresses the annual theme. Semifinalists participate in an interview to demonstrate the knowledge and expertise they gained during the development of the game."},{"n":"Virtual Reality Simulation (VR)","c":["Computer Science & IT"],"d":"Participants use video and 3D computer graphics tools and design processes to create a two-to-three-minute VR visualization (accompanied by supporting documentation) that addresses the annual theme. Semifinalists deliver a presentation about their visualization and participate in an interview."},{"n":"Vlogging","c":["STEM & the Arts"],"d":"Vlogging encourages good storytelling, videography, and editing techniques to create a coherent series of creative work. Applying leadership and 21st century skills, participants use digital video technology to create original content that reflects an annual technology theme. Semifinalists complete an onsite challenge to produce additional video(s). Required criteria, such as props, lines of dialog, topics, etc., will be revealed at the semifinalist orientation meeting."},{"n":"Webmaster","c":["Computer Science & IT"],"d":"Participants design, build, and launch a website that addresses the annual challenge. Semifinalists participate in an interview to demonstrate the knowledge and expertise gained during the development of the website."}];
-const NATIONAL_KEYS = new Map(NATIONAL.map(ev => [matchKey(ev.n), ev]));
-
-// Rubric PDFs in rubrics/<matchKey>.pdf (from the chapter's Google Drive folder)
-const RUBRICS = new Set(['animatronics', 'architecturaldesign', 'artificialintelligence', 'audiopodcasting', 'automatedmanufacturingsystems',
-  'biotechnologydesign', 'boardgamedesign', 'chapterteam', 'childrensstories', 'computeraideddesignarchitecture', 'computeraideddesignengineering',
-  'cybersecurity', 'datascienceandanalytics', 'debatingtechnologicalissues', 'digitalvideoproduction', 'dragsterdesign', 'dronechallenge',
-  'engineeringdesign', 'extemporaneousspeech', 'fashiondesignandtechnology', 'flightendurance', 'forensicscience', 'futuretechnologyteacher',
-  'hybridracerxl', 'interiordesign', 'manufacturingprototype', 'musicproduction', 'ondemandvideo', 'photographictechnology', 'preparedpresentation',
-  'promotionaldesign', 'robotics', 'softwaredevelopment', 'stemmassmedia', 'structuraldesignandengineering', 'technologybowl',
-  'technologyproblemsolving', 'transportationmodeling', 'videogamedesign', 'virtualrealitysimulation', 'vlogging', 'webmaster']);
-const DL_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="square" aria-hidden="true"><path d="M12 3v12M6 10l6 6 6-6M4 21h16"/></svg>';
-const rubricAttrs = (mk, name) => `href="rubrics/${mk}.pdf" download="${esc(name)} - Rubric.pdf" title="Download the ${esc(name)} rubric (PDF)"`;
-
-// Prefer the raw CSV export: the gviz feed guesses a type per column and blanks out
-// cells that don't fit (e.g. "2" in a "# of members" column it decided holds dates).
-// The export needs CORS, which works on a real host but not from a local file,
-// so fall back to gviz there.
-async function fetchSheet(gid) {
-  if (location.protocol.startsWith('http')) {
-    try {
-      const res = await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv${gid ? '&gid=' + gid : ''}&_=${Date.now()}`, { cache: 'no-store' });
-      if (res.ok) {
-        const rows = parseCSV(await res.text());
-        if (rows.length && rows[0].length > 1) return rows;
-      }
-    } catch { /* fall through to gviz */ }
-  }
-  return fetchSheetJsonp(gid);
-}
-
-// RFC 4180 CSV parser (handles quoted commas/newlines)
+/* ---------- Data ---------- */
 function parseCSV(text) {
-  const rows = []; let row = [], field = '', q = false;
+  const rows = []; let row = [], field = '', inQ = false;
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
-    if (q) {
-      if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else q = false; }
+    if (inQ) {
+      if (c === '"') { if (text[i + 1] === '"') { field += '"'; i++; } else inQ = false; }
       else field += c;
-    } else if (c === '"') q = true;
+    } else if (c === '"') inQ = true;
     else if (c === ',') { row.push(field); field = ''; }
     else if (c === '\n' || c === '\r') {
       if (c === '\r' && text[i + 1] === '\n') i++;
@@ -843,12 +406,10 @@ function parseCSV(text) {
   return rows;
 }
 
-// Load the sheet via a <script> tag (JSONP) — not subject to CORS, so it works
-// from a local file as well as any web host.
 let reqId = 0;
-function fetchSheetJsonp(gid) {
+function fetchJsonp() {
   return new Promise((resolve, reject) => {
-    const cb = `__sheet_${++reqId}_${Date.now()}`;
+    const cb = `__prestate_${++reqId}_${Date.now()}`;
     const s = document.createElement('script');
     const done = () => { delete window[cb]; s.remove(); clearTimeout(timer); };
     const timer = setTimeout(() => { done(); reject(new Error('timed out')); }, 15000);
@@ -856,764 +417,302 @@ function fetchSheetJsonp(gid) {
       done();
       if (data.status !== 'ok') return reject(new Error(data.errors?.[0]?.detailed_message || 'sheet error'));
       const t = data.table;
-      resolve([
-        t.cols.map(c => c.label || ''),
-        ...t.rows.map(r => r.c.map(cell => cell == null ? '' : String(cell.f ?? cell.v ?? ''))),
-      ]);
+      resolve([t.cols.map(c => c.label || ''), ...t.rows.map(r => r.c.map(cell => cell == null ? '' : String(cell.f ?? cell.v ?? '')))]);
     };
-    s.onerror = () => { done(); reject(new Error('network error — is the sheet shared publicly?')); };
-    s.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json;responseHandler:${cb}&headers=1${gid ? '&gid=' + gid : ''}&_=${Date.now()}`;
+    s.onerror = () => { done(); reject(new Error('network error')); };
+    s.src = `https://docs.google.com/spreadsheets/d/${SHEET_ID}/gviz/tq?tqx=out:json;responseHandler:${cb}&headers=1&gid=${GID}&_=${Date.now()}`;
     document.head.appendChild(s);
   });
 }
 
+// Raw CSV export first (keeps every cell as typed); it needs CORS, so a local file falls back to gviz
+async function fetchSheet() {
+  if (location.protocol.startsWith('http')) {
+    try {
+      const res = await fetch(`https://docs.google.com/spreadsheets/d/${SHEET_ID}/export?format=csv&gid=${GID}&_=${Date.now()}`, { cache: 'no-store' });
+      if (res.ok) {
+        const rows = parseCSV(await res.text());
+        if (rows.length && rows[0].length > 1) return rows;
+      }
+    } catch { /* fall through */ }
+  }
+  return fetchJsonp();
+}
+
+const PENDING_RE = /not yet in|pending|tbd|to be announced/i;
 
 function build(rows) {
-  const header = rows[0].map(h => clean(h).toLowerCase());
-  const evCol = header.findIndex(h => h.startsWith('event'));
-  const memberCols = header.map((h, i) => /^member\s*\d+/.test(h) ? i : -1).filter(i => i >= 0);
-  if (evCol < 0 || !memberCols.length) throw new Error('Unexpected sheet columns');
+  const header = rows[0].map(h => norm(h));
+  let evCol = header.findIndex(h => h.startsWith('event'));
+  if (evCol < 0) evCol = 0;
+  const memberCols = header.map((h, i) => i !== evCol && /captain|member|name|student/.test(h) ? i : -1).filter(i => i >= 0);
+  const cols = memberCols.length ? memberCols : header.map((_, i) => i).filter(i => i !== evCol);
 
   const map = new Map();
   for (const r of rows.slice(1)) {
-    const ev = clean(r[evCol]);
-    if (!ev) continue;
-    const members = memberCols.map(i => clean(r[i])).filter(Boolean);
+    const name = clean(r[evCol]);
+    if (!name) continue;
+    const key = norm(name);
+    if (!map.has(key)) map.set(key, { name, id: 'ev-' + slug(name), teams: [], pending: false });
+    const ev = map.get(key);
+    const members = cols.map(i => clean(r[i])).filter(Boolean);
     if (!members.length) continue;
-    const evKey = norm(ev);
-    if (!map.has(evKey)) map.set(evKey, { name: ev, key: evKey, teams: [], keys: new Set() });
-    const e = map.get(evKey);
-    // Skip duplicate submissions of the exact same team
-    const key = evKey + '|' + members.map(norm).sort().join('|');
-    if (e.keys.has(key)) continue;
-    e.keys.add(key);
-    e.teams.push({ members, key });
+    if (members.length === 1 && PENDING_RE.test(members[0])) { ev.pending = !ev.teams.length; continue; }
+    ev.pending = false;
+    ev.teams.push({ place: ev.teams.length + 1, members });
   }
-  return [...map.values()].sort((a, b) => a.name.localeCompare(b.name));
+  // Keep the sheet's event order; ranks are the row order within each event
+  const evs = [...map.values()].filter(e => e.teams.length || e.pending);
+
+  const sm = new Map();
+  for (const ev of evs) for (const t of ev.teams) for (const m of t.members) {
+    const k = norm(m);
+    if (!sm.has(k)) sm.set(k, { name: m, key: k, results: [] });
+    sm.get(k).results.push({ ev, place: t.place });
+  }
+  const list = [...sm.values()];
+  for (const s of list) {
+    s.results.sort((a, b) => a.place - b.place || a.ev.name.localeCompare(b.ev.name));
+    s.medals = [1, 2, 3].map(p => s.results.filter(r => r.place === p).length);
+    s.other = s.results.length - s.medals[0] - s.medals[1] - s.medals[2];
+  }
+  list.sort((a, b) => b.medals[0] - a.medals[0] || b.medals[1] - a.medals[1] || b.medals[2] - a.medals[2]
+    || b.results.length - a.results.length || a.name.localeCompare(b.name));
+  // students share a position when every count is identical
+  list.forEach((s, i) => { const p = list[i - 1]; s.pos = p && p.medals.join() === s.medals.join() && p.other === s.other ? p.pos : i + 1; });
+  return { evs, list };
 }
 
-async function load(manual = false) {
-  if (manual) { $('refresh').classList.add('busy'); $('status').textContent = 'Syncing'; }
-  let rows, limitRows;
-  try {
-    // Limits tab failing shouldn't take the board down — keep the last known limits
-    [rows, limitRows] = await Promise.all([fetchSheet(), fetchSheet(LIMITS_GID).catch(() => null)]);
-  } catch (err) {
-    $('blip').classList.add('err');
-    $('status').textContent = 'Signal lost — retrying';
-    if (!events.length) $('board').innerHTML = `<div class="msg">Couldn't load the sheet (${esc(err.message)})<br>Make sure it's shared as "Anyone with the link can view"</div>`;
-    $('refresh').classList.remove('busy');
-    return;
+/* ---------- Search ---------- */
+const terms = () => norm(q).split(' ').filter(Boolean);
+const matches = (text, ts) => { const n = norm(text); return ts.every(t => n.includes(t)); };
+function hl(text, ts) {
+  if (!ts.length) return esc(text);
+  const n = norm(text);
+  const marks = new Array(text.length).fill(false);
+  // norm() keeps string length for plain Latin text, so indices line up
+  if (n.length === text.length) for (const t of ts) { let i = n.indexOf(t); while (i >= 0) { for (let k = i; k < i + t.length; k++) marks[k] = true; i = n.indexOf(t, i + t.length); } }
+  for (let i = 1; i < text.length - 1; i++) if (text[i] === ' ' && marks[i - 1] && marks[i + 1]) marks[i] = true;
+  let out = '', open = false;
+  for (let i = 0; i < text.length; i++) {
+    if (marks[i] && !open) { out += '<mark>'; open = true; }
+    if (!marks[i] && open) { out += '</mark>'; open = false; }
+    out += esc(text[i]);
   }
-  $('blip').classList.remove('err');
-  $('refresh').classList.remove('busy');
-  lastSync = new Date();
-
-  const raw = JSON.stringify([rows, limitRows]);
-  if (raw !== lastRaw) {
-    lastRaw = raw;
-    if (limitRows) limits = buildLimits(limitRows);
-    events = build(rows);
-    for (const e of events) {
-      e.mk = matchKey(e.name);
-      const info = limits.get(e.mk);
-      e.limit = info?.limit ?? null;
-      e.info = info || null;
-      e.size = sizeOf(info);
-      e.rows = withPlaces(e);
-    }
-    buildPeople();
-    const keys = new Set(events.flatMap(e => e.teams.map(t => t.key)));
-    if (seenTeams) for (const k of keys) if (!seenTeams.has(k)) newTeams.add(k);
-    seenTeams = keys;
-    render();
-  }
-  updateStatus();
+  return out + (open ? '</mark>' : '');
 }
 
-function updateStatus() {
-  $('clock').textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
-  if (!lastSync) return;
-  const s = Math.round((Date.now() - lastSync) / 1000);
-  $('status').textContent = `Live — synced ${s < 5 ? 'just now' : s < 60 ? s + 's ago' : Math.floor(s / 60) + 'm ago'}`;
+/* ---------- Render ---------- */
+const badge = (p, extra = '') => `<span class="badge ${p <= 3 ? 'g' + p : ''}" ${extra}><span>${p}<sup>${ord(p)}</sup></span></span>`;
+const nameBtn = (m, ts, cls = '') => `<button class="nm ${cls}" type="button" data-person="${esc(m)}" title="Show ${esc(m)}'s results">${hl(m, ts)}</button>`;
+const isFresh = id => freshAt.has(id) && Date.now() - freshAt.get(id) < FRESH_MS;
+const tallies = s => s.medals.map((n, i) => n ? `<span class="tally g${i + 1}" title="${n} × ${i + 1}${ord(i + 1)}" aria-label="${n} ${PLACE_WORD[i + 1].toLowerCase()} place${n > 1 ? 's' : ''}">${n}</span>` : '').join('')
+  + (s.other ? `<span class="tally g0" title="${s.other} × 4th or lower" aria-label="${s.other} other placement${s.other > 1 ? 's' : ''}">+${s.other}</span>` : '');
+
+function eventCard(ev, i, ts) {
+  const nameHit = ts.length && matches(ev.name, ts);
+  const body = ev.pending
+    ? `<div class="waiting"><span class="badge" aria-hidden="true">…</span><div><b>Results aren't in yet</b><small>This card fills in when the sheet is updated.</small></div></div>`
+    : `<ol class="ranks">${ev.teams.map(t => {
+        const [cap, ...rest] = t.members;
+        const word = PLACE_WORD[t.place] || `${t.place}${ord(t.place)}`;
+        return `<li class="rank ${t.place === 1 ? 'r1' : ''}">
+          ${badge(t.place, `aria-label="${word} place"`)}
+          <div class="team">
+            <div class="team-top">${nameBtn(cap, ts, 'cap')}</div>
+            ${rest.length ? `<div class="mates">${rest.map((m, j) => `<span>${nameBtn(m, ts)}${j < rest.length - 1 ? ',' : ''}</span>`).join(' ')}</div>` : ''}
+          </div>
+        </li>`;
+      }).join('')}</ol>`;
+  const chip = isFresh(ev.id) ? '<span class="chip new">Updated</span>' : `<span class="chip">${ev.pending ? 'Pending' : plural(ev.teams.length, 'team')}</span>`;
+  return `<article class="card glass" id="${ev.id}" style="--i:${i}" aria-labelledby="${ev.id}-t">
+    <div class="card-head"><h2 id="${ev.id}-t">${nameHit ? hl(ev.name, ts) : esc(ev.name)}</h2>${chip}</div>
+    ${body}
+  </article>`;
 }
 
-const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const pad = n => String(n).padStart(2, '0');
+function studentCard(s, i, ts) {
+  return `<article class="card glass" style="--i:${i}" aria-label="${esc(s.name)}">
+    <div class="st-head">
+      <span class="pos" aria-label="Position ${s.pos}">${s.pos}</span>
+      <div class="who">${nameBtn(s.name, ts)}<small>${plural(s.results.length, 'placement')}</small></div>
+      <span class="tallies">${tallies(s)}</span>
+    </div>
+    <ul class="places">${s.results.map(r => `<li><button type="button" data-jump="${r.ev.id}">${badge(r.place, `aria-label="${PLACE_WORD[r.place] || r.place + ord(r.place)} place"`)}<span class="evn">${hl(r.ev.name, ts)}</span></button></li>`).join('')}</ul>
+  </article>`;
+}
 
-// Wrap the matching part of a name in <mark>
-function markHit(name, q) {
-  if (!q) return esc(name);
-  const i = name.toLowerCase().indexOf(q);
-  if (i < 0) return esc(name);
-  return esc(name.slice(0, i)) + '<mark>' + esc(name.slice(i, i + q.length)) + '</mark>' + esc(name.slice(i + q.length));
+function renderEvents(ts) {
+  const shown = ts.length ? events.filter(ev => matches(ev.name, ts) || ev.teams.some(t => t.members.some(m => matches(m, ts)))) : events;
+  const teams = shown.reduce((n, e) => n + e.teams.length, 0);
+  $('count').textContent = ts.length ? `${plural(shown.length, 'event')} · ${plural(teams, 'team')}` : '';
+
+  // A name search also shows that student's own results first
+  const hits = ts.length ? students.filter(s => matches(s.name, ts)) : [];
+  const exact = hits.find(s => s.key === norm(q));
+  const people = exact ? [exact] : hits;
+  const h = people.length && people.length <= 24
+    ? people.slice(0, 3).map((s, i) => studentCard(s, i, [])).join('') + (people.length > 3 ? `<p class="more">and ${people.length - 3} more. Keep typing to narrow it down.</p>` : '')
+    : '';
+  if (h !== shownHits) $('hits').innerHTML = shownHits = h;
+
+  if (!shown.length) return empty();
+  $('main').innerHTML = `<div class="grid">${shown.map((ev, i) => eventCard(ev, i, ts)).join('')}</div>`;
+}
+
+function renderStudents(ts) {
+  $('hits').innerHTML = shownHits = '';
+  const shown = ts.length ? students.filter(s => matches(s.name, ts) || s.results.some(r => matches(r.ev.name, ts))) : students;
+  $('count').textContent = ts.length ? plural(shown.length, 'student') : 'Ranked by firsts, then seconds, then thirds';
+  if (!shown.length) return empty();
+  $('main').innerHTML = `<div class="grid people">${shown.map((s, i) => studentCard(s, i, ts)).join('')}</div>`;
+}
+
+function empty() {
+  $('main').innerHTML = `<div class="empty glass"><h2>Nothing matches “${esc(q)}”</h2><p>Check the spelling, or search by event instead. Only teams that placed at prestate are listed.</p><button type="button" data-clear>Clear search</button></div>`;
 }
 
 function render() {
-  renderBoard();
-  if (openKey) renderModal();
-  if (personKey) renderPerson();
-  if ($('lbmodal').open) renderLeaderboard();
-  if (!routed) { routed = true; routeFromHash(); }
+  if (!events.length) return;
+  const ts = terms();
+  // entrance motion on first load and view switches only, never on each keystroke
+  $('main').classList.toggle('enter', animateNext && !reduced());
+  view === 'students' ? renderStudents(ts) : renderEvents(ts);
+  animateNext = false;
 }
 
-// Orange note on a team whose size falls outside the event's min/max
-function sizeWarn(e, t) {
-  if (!e.size) return '';
-  const n = t.members.length;
-  if (n < e.size.min) return `<span class="warn">▲ Needs ${e.size.min}+</span>`;
-  if (n > e.size.max) return `<span class="warn">▲ Max ${e.size.max}</span>`;
-  return '';
+function renderHead() {
+  const done = events.filter(e => !e.pending);
+  const pend = events.filter(e => e.pending);
+  $('facts').innerHTML = `<span><b>${done.length}</b> events</span><span><b>${done.reduce((n, e) => n + e.teams.length, 0)}</b> placing teams</span><span><b>${students.length}</b> students</span>`
+    + (pend.length ? `<span class="wait"><b>${pend.length === 1 ? esc(pend[0].name) : plural(pend.length, 'event')}</b> pending</span>` : '');
+  $('foot').textContent = pend.length ? `${plural(pend.length, 'event')} still waiting on results` : 'All events posted';
 }
 
-function renderBoard() {
-  const q = norm($('q').value);
-
-  const people = new Set(events.flatMap(e => e.teams.flatMap(t => t.members.map(norm))));
-  const teamCount = events.reduce((n, e) => n + e.teams.length, 0);
-  $('sEvents').textContent = pad(events.length);
-  $('sTeams').textContent = pad(teamCount);
-  $('sPeople').textContent = pad(people.size);
-  $('disc').hidden = filterMode !== 'competitive';
-
-  const counts = { all: events.length, competitive: 0, contested: 0, uncontested: 0 };
-  for (const e of events) counts[level(e)]++;
-  for (const k in counts) $('f' + k[0].toUpperCase() + k.slice(1)).textContent = pad(counts[k]);
-
-  let list = events.map((e, i) => {
-    const idx = i + 1;
-    if (filterMode !== 'all' && level(e) !== filterMode) return null;
-    if (!q || norm(e.name).includes(q)) return { ...e, idx, shown: e.rows };
-    const shown = e.rows.filter(t => t.members.some(m => norm(m).includes(q)));
-    return shown.length ? { ...e, idx, shown } : null;
-  }).filter(Boolean);
-
-  if (sortMode === 'teams') list.sort((a, b) => b.teams.length - a.teams.length || a.name.localeCompare(b.name));
-
-  const notes = [];
-  if (filterMode !== 'all') notes.push(`Showing ${filterMode} events`);
-  if (q) notes.push(`${list.length} event${list.length === 1 ? '' : 's'} match “${$('q').value.trim()}”`);
-  $('note').textContent = notes.join(' · ');
-
-  if (!list.length) {
-    $('board').innerHTML = `<div class="msg">${!events.length ? 'No teams signed up yet' : q ? 'Nothing matches that search' : `No ${filterMode} events right now`}</div>`;
-    return;
-  }
-
-  $('board').innerHTML = list.map(e => {
-    const students = new Set(e.teams.flatMap(t => t.members.map(norm))).size;
-    const over = level(e) === 'competitive';
-    return `
-    <article class="card${over ? ' over' : ''}" data-key="${esc(e.mk)}">
-      <div class="card-head">
-        <div class="card-title" data-open>
-          <div class="idx">EVT/${pad(e.idx)}${e.size ? `<span class="size" title="Team size: ${sizeLabel(e.size)}">${sizeShort(e.size)}</span>` : ''}${over ? '<span class="comp-tag">Tiebreaker</span>' : ''}</div>
-          <h2 title="${esc(e.name)}">${esc(e.name)}</h2>
-        </div>
-        <div class="tally" title="${e.limit != null ? `${e.teams.length} teams for ${e.limit} state spot${e.limit === 1 ? '' : 's'}` : 'No state limit listed'}"><b>${pad(e.teams.length)}</b><span>${e.limit === Infinity ? 'No cap' : e.limit != null ? `of ${e.limit} max` : e.teams.length === 1 ? 'Team' : 'Teams'}</span></div>
-        <button class="expand" data-open type="button" aria-label="Expand ${esc(e.name)}" title="Expand">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square"><path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></svg>
-        </button>
-      </div>
-      <div class="teams">
-        ${e.shown.map(t => `
-          <div class="team${t.place ? ` place p${t.place}` : ''}">
-            ${t.place ? `<div class="tno">${t.place}${ordinal(t.place).toUpperCase()}</div>` : ''}
-            <div class="team-body">
-              <div class="tmeta">${t.extra ? '<span class="ext">Not on sign-up sheet</span>' : `${t.members.length === 1 ? 'Solo' : t.members.length + ' members'}${sizeWarn(e, t)}`}${newTeams.has(t.key) ? '<span class="fresh">New</span>' : ''}</div>
-              <div class="names">${t.members.map(m => nameBtn(m, q)).join('')}</div>
-            </div>
-          </div>`).join('')}
-      </div>
-      <div class="card-foot"><span>${students} student${students === 1 ? '' : 's'}</span><span class="foot-r"><span class="more">Scroll ↓</span>${RUBRICS.has(e.mk) ? `<a class="rubric" ${rubricAttrs(e.mk, e.name)}>${DL_ICON}Download rubric</a>` : ''}</span></div>
-    </article>`;
-  }).join('');
-
-  // Flag cards whose team list doesn't fit, so the footer shows a scroll hint
-  for (const card of $('board').querySelectorAll('.card')) {
-    const t = card.querySelector('.teams');
-    card.classList.toggle('overflow', t.scrollHeight > t.clientHeight + 2);
-  }
+/* ---------- Sync ---------- */
+function ago(d) {
+  const s = Math.round((Date.now() - d) / 1000);
+  if (s < 10) return 'Synced just now';
+  if (s < 60) return `Synced ${s}s ago`;
+  const m = Math.round(s / 60);
+  return m < 60 ? `Synced ${m}m ago` : `Synced at ${d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
 }
+function tick() { if (lastSync && !loading) $('statusText').textContent = ago(lastSync); }
 
-// ---------- Expanded event modal ----------
-function openModal(key) {
-  openKey = key;
-  renderModal();
-  if (!$('modal').open) $('modal').showModal();
-  $('modal').querySelector('.m-body').scrollTop = 0;
-}
-
-function renderModal() {
-  const e = events.find(x => x.mk === openKey);
-  const nat = NATIONAL_KEYS.get(openKey);
-  const info = e?.info || limits.get(openKey) || null;
-  if (!e && !nat && !info) { $('modal').close(); return; }
-  const q = norm($('q').value);
-  const teams = e?.teams || [];
-  const limit = info?.limit ?? null;
-  const size = sizeOf(info);
-  const ev = { teams, limit, size };
-  const students = new Set(teams.flatMap(t => t.members.map(norm))).size;
-  const over = teams.length > 0 && level(ev) === 'competitive';
-  const where = nat ? nat.c.join(' / ') : 'Chapter sheet only';
-
-  $('mIdx').innerHTML = `${esc(where)}${size ? `<span class="size">${sizeLabel(size)}</span>` : ''}${over ? '<span class="comp-tag">Tiebreaker</span>' : ''}`;
-  const title = nat?.n || e?.name || info.name;
-  $('mTitle').textContent = title;
-  $('mRubric').outerHTML = RUBRICS.has(openKey)
-    ? `<a class="m-rubric" id="mRubric" ${rubricAttrs(openKey, title)}>${DL_ICON}<span>Download rubric</span></a>`
-    : '<a class="m-rubric" id="mRubric" hidden></a>';
-  $('mDesc').hidden = !nat;
-  $('mDesc').textContent = nat?.d || '';
-  $('mStats').innerHTML = `
-    <div class="${over ? 'c' : ''}"><b>${pad(teams.length)}</b><span>Teams signed up</span></div>
-    <div><b>${limit === Infinity ? '∞' : limit != null ? pad(limit) : '—'}</b><span>State limit</span></div>
-    <div><b>${size ? sizeShort(size) : '—'}</b><span>Team size</span></div>
-    <div><b>${pad(students)}</b><span>Students</span></div>`;
-  const spots = n => `${n} state spot${n === 1 ? '' : 's'}`;
-  $('mAlert').className = 'm-alert' + (over ? ' over' : '');
-  $('mAlert').innerHTML = !teams.length
-    ? `<b>Open</b><p>Nobody from the chapter has signed up for this event yet.</p>`
-    : over
-    ? `<b>Tiebreakers</b><p>${teams.length} teams signed up for ${spots(limit)}. These teams will have to compete at tiebreakers.</p>`
-    : limit == null
-    ? `<b>No limit</b><p>No state limit is listed for this event in the sheet.</p>`
-    : limit === Infinity
-    ? `<b>No cap</b><p>${esc(info.limitText)}. Any number of teams can enter, so no tiebreaker is needed.</p>`
-    : teams.length === 1
-    ? `<b>Uncontested</b><p>Only one team has signed up, so no tiebreaker is needed.</p>`
-    : `<b>Within limit</b><p>${teams.length} of ${spots(limit)} filled, so no tiebreaker is needed.</p>`;
-  $('mGrid').innerHTML = !teams.length ? '<div class="m-empty" style="grid-column:1/-1">No teams yet</div>' : (e?.rows || teams).map(t => `
-    <section class="m-team${t.place ? ` place p${t.place}` : ''}">
-      <header>${t.place ? `<b>${t.place}${ordinal(t.place).toUpperCase()}</b>` : ''}<span>${newTeams.has(t.key) ? '<i class="fresh">New</i>' : ''}${t.extra ? 'Not on sign-up sheet' : `${sizeWarn(ev, t)}${t.members.length === 1 ? 'Solo' : t.members.length + ' members'}`}</span></header>
-      <ol>${t.members.map(m => `<li>${nameBtn(m, q)}</li>`).join('')}</ol>
-    </section>`).join('');
-}
-
-// ---------- Students ----------
-const POINTS = { 1: 4, 2: 3, 3: 2, 4: 1, 5: 0.5 };
-const MEDAL = { 1: '#e9b824', 2: '#a7adb5', 3: '#c97b3f', 4: '#8e8a81', 5: '#a8743f' };
-const EMOJI = { 1: '🥇', 2: '🥈', 3: '🥉', 4: '4️⃣', 5: '5️⃣' };
-const pkey = s => norm(s).replace(/[^a-z ]/g, '').replace(/ +/g, ' ').trim();
-const slug = k => k.replace(/ /g, '-');
-const fmtPts = n => (Math.round(n * 10) / 10).toString();
-const placeLabel = n => n + ordinal(n).toUpperCase();
-const evTitle = e => NATIONAL_KEYS.get(e.mk)?.n || e.name;
-let people = new Map();   // pkey -> { key, name, entries: [{ e, t, place }], points, rank }
-let rankedCount = 0;
-let personKey = null;
-let routed = false;
-
-const nameBtn = (m, q) => `<button class="pname" type="button" data-p="${esc(pkey(m))}" title="See ${esc(clean(m))}'s card">${markHit(m, q)}</button>`;
-
-function buildPeople() {
-  people = new Map();
-  for (const e of events) {
-    for (const t of e.rows) {
-      for (const m of t.members) {
-        const k = pkey(m);
-        if (!k) continue;
-        if (!people.has(k)) people.set(k, { key: k, name: clean(m), entries: [], points: 0, rank: null });
-        const p = people.get(k);
-        if (p.entries.some(x => x.e === e)) continue;   // same person listed twice in one event
-        p.entries.push({ e, t, place: t.place || 0 });
-        p.points += POINTS[t.place] || 0;
-      }
-    }
-  }
-  // Competition ranking: ties share a rank, students with no points aren't ranked
-  const ranked = [...people.values()].filter(p => p.points > 0).sort((a, b) => b.points - a.points);
-  ranked.forEach((p, i) => { p.rank = i && p.points === ranked[i - 1].points ? ranked[i - 1].rank : i + 1; });
-  rankedCount = ranked.length;
-  for (const p of people.values()) {
-    p.entries.sort((a, b) => (a.place || 99) - (b.place || 99) || evTitle(a.e).localeCompare(evTitle(b.e)));
-  }
-}
-
-const siteUrl = () => location.protocol.startsWith('http') ? location.origin + location.pathname : '';
-const personUrl = p => siteUrl() && `${siteUrl()}#student=${slug(p.key)}`;
-
-function openPerson(key) {
-  if (!people.has(key)) return;
-  personKey = key;
-  if ($('modal').open) $('modal').close();
-  if ($('lbmodal').open) $('lbmodal').close();
-  renderPerson();
-  if (!$('pmodal').open) { $('pmodal').showModal(); $('pCard').focus(); }
-  $('pmodal').querySelector('.pc-scroll').scrollTop = 0;
-  history.replaceState(null, '', '#student=' + slug(key));
-}
-
-// Points histogram for everyone with points: one bar per point (0.5–1 → first bar, 1.5–2 → second, ...)
-function histogram() {
-  const ranked = [...people.values()].filter(p => p.points > 0);
-  const n = Math.max(1, Math.ceil(Math.max(0, ...ranked.map(p => p.points))));
-  const bins = Array(n).fill(0);
-  for (const p of ranked) bins[Math.ceil(p.points) - 1]++;
-  return bins;
-}
-const binOf = pts => Math.ceil(pts) - 1;
-const topPct = p => Math.max(1, Math.ceil(p.rank / rankedCount * 100));
-const best = p => Math.min(...p.entries.map(x => x.place || 99));
-
-function renderPerson() {
-  const p = people.get(personKey);
-  if (!p) { $('pmodal').close(); return; }
-  const bins = histogram(), peak = Math.max(...bins), me = p.points > 0 ? binOf(p.points) : -1;
-  const counts = [1, 2, 3, 4, 5].map(n => [n, p.entries.filter(x => x.place === n).length]).filter(([, c]) => c);
-  const placed = p.entries.filter(x => x.place).length;
-  $('pCard').innerHTML = `
-    <div class="pc-head">
-      <div class="pc-title">
-        <div class="idx"><span>North Creek TSA · Student</span>${counts.map(([n, c]) => `<span>${placeLabel(n)} ×${c}</span>`).join('')}</div>
-        <h2 id="pName">${esc(p.name)}</h2>
-      </div>
-      <button class="m-close" id="pClose" type="button" aria-label="Close">×</button>
-    </div>
-    <div class="pc-scroll">
-      <div class="pc-stats">
-        <div class="rk"><b>${p.rank ? '#' + p.rank : '—'}</b><span>${p.rank ? 'of ' + rankedCount : 'Unranked'}</span></div>
-        <div><b>${fmtPts(p.points)}</b><span>Points</span></div>
-        <div><b>${p.rank ? topPct(p) + '%' : '—'}</b><span>Top</span></div>
-        <div><b>${placed}/${p.entries.length}</b><span>Placed</span></div>
-      </div>
-      <div class="pc-sec">
-        <div class="pc-label"><span>Points, everyone</span>${me >= 0 ? `<b>You: ${fmtPts(p.points)} pts</b>` : ''}</div>
-        <div class="pc-bars">
-          ${bins.map((c, i) => `<i class="${i === me ? 'me' : ''}" style="height:${Math.max(3, c / peak * 100)}%"></i>`).join('')}
-          ${me >= 0 ? `<span class="pc-you" style="left:${(me + .5) / bins.length * 100}%"><b>YOU</b></span>` : ''}
-        </div>
-        <div class="pc-axis"><span>1 pt</span><span>${Math.ceil(bins.length / 2)} pts</span><span>${bins.length} pts</span></div>
-      </div>
-      <ul class="pc-ev">${p.entries.map(({ e, place }) => `
-        <li class="${place ? 'place p' + place : ''}"><button class="pev" type="button" data-ev="${esc(e.mk)}">${esc(evTitle(e))}</button><em class="${place ? '' : 'none'}">${place ? placeLabel(place) : '—'}</em></li>`).join('')}
-      </ul>
-      <div class="pc-pts">Points: 1st 4 · 2nd 3 · 3rd 2 · 4th 1 · 5th 0.5</div>
-    </div>
-    <div class="pc-actions">
-      <button type="button" data-share="card">${mobileShare() ? 'Share image' : 'Copy image'}</button>
-      <button type="button" data-share="text">Copy text</button>
-      <button type="button" data-share="dl">Save image</button>
-      <button type="button" data-share="link">Copy link</button>
-      <span class="p-toast" id="pToast" role="status"></span>
-    </div>`;
-  // draw the share image now, so a click can copy or share it straight away
-  // (browsers only allow clipboard/share right after a click, and drawing takes a moment)
-  cardImg = { key: p.key, blob: personCanvas(p).then(canvasBlob) };
-  cardImg.blob.then(b => { cardImg.file = new File([b], fileName(p), { type: 'image/png' }); }, () => {});
-}
-
-let cardImg = null;
-const imgBlob = p => cardImg?.key === p.key ? cardImg.blob : personCanvas(p).then(canvasBlob);
-// phones and tablets get the share sheet (which has Save / Copy Photo); computers copy straight to the clipboard
-const mobileShare = () => matchMedia('(pointer: coarse)').matches && !!navigator.canShare;
-
-function personText(p) {
-  const lines = [`${p.name} · North Creek TSA tiebreaker results 2026–27`];
-  lines.push(p.rank ? `🏆 Ranked #${p.rank} of ${rankedCount} · ${fmtPts(p.points)} pts` : `📋 ${p.entries.length} event${p.entries.length === 1 ? '' : 's'}`);
-  lines.push('');
-  for (const { e, place } of p.entries) lines.push(`${place ? EMOJI[place] : '▫️'} ${evTitle(e)}`);
-  const url = personUrl(p);
-  if (url) lines.push('', `🔎 See every result: ${url}`);
-  return lines.join('\n');
-}
-
-// ---------- Share image: the same card, drawn on a canvas (always the light theme) ----------
-function mix(hex, base, amt) {
-  const h = x => [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16));
-  const a = h(hex), b = h(base);
-  return `rgb(${a.map((v, i) => Math.round(v * amt + b[i] * (1 - amt))).join(',')})`;
-}
-function fit(ctx, text, max) {
-  if (ctx.measureText(text).width <= max) return text;
-  while (text.length > 1 && ctx.measureText(text + '…').width > max) text = text.slice(0, -1);
-  return text.trimEnd() + '…';
-}
-function wrap(ctx, text, max, lines = 2) {
-  const out = []; let cur = '';
-  for (const w of text.split(' ')) {
-    const t = cur ? cur + ' ' + w : w;
-    if (ctx.measureText(t).width > max && cur) { out.push(cur); cur = w; } else cur = t;
-  }
-  out.push(cur);
-  if (out.length > lines) { out.length = lines; out[lines - 1] = fit(ctx, out[lines - 1] + '…', max); }
-  return out;
-}
-
-async function personCanvas(p) {
-  try { await Promise.all(['900 32px Archivo', '700 15px Archivo', '800 22px "JetBrains Mono"', '600 10px "JetBrains Mono"'].map(f => document.fonts.load(f))); } catch {}
-  const S = 2, M = 24, SH = 8, CW = 520, W = M * 2 + CW + SH, X = M, PX = 18;
-  const INK = '#141414', INK2 = '#4a4740', INK3 = '#6f6a5e', RULE = '#d9d3c4', PAPER = '#f2eee3', CARD = '#fbf9f3', SIG = '#ff4f00';
-  const EVF = '750 14.5px Archivo, sans-serif', LH = 18;
-  const m = document.createElement('canvas').getContext('2d');
-  m.font = EVF;
-  const rows = p.entries.map(x => ({ ...x, lines: wrap(m, evTitle(x.e).toUpperCase(), CW - PX * 2 - 64) }));
-  const HEAD = 84, STATS = 58, HIST = 128, FOOT = 34;
-  const rowH = r => 20 + r.lines.length * LH;
-  const listH = rows.reduce((h, r) => h + rowH(r), 0);
-  const CH = HEAD + STATS + HIST + listH + FOOT, H = M * 2 + CH + SH;
-
-  const cv = document.createElement('canvas');
-  cv.width = W * S; cv.height = H * S;
-  const c = cv.getContext('2d');
-  c.scale(S, S);
-  c.fillStyle = PAPER; c.fillRect(0, 0, W, H);
-  c.fillStyle = INK; c.fillRect(X + SH, M + SH, CW, CH);
-  c.fillStyle = CARD; c.fillRect(X, M, CW, CH);
-  const txt = (t, x, y, font, color = INK, align = 'left') => { c.font = font; c.fillStyle = color; c.textAlign = align; c.fillText(t, x, y); };
-  const hline = (y, color = INK, w = 2) => { c.fillStyle = color; c.fillRect(X, y - w / 2, CW, w); };
-  let y = M;
-
-  // header: kicker + name
-  const counts = [1, 2, 3, 4, 5].map(n => [n, p.entries.filter(x => x.place === n).length]).filter(([, k]) => k);
-  txt(['NORTH CREEK TSA · STUDENT', ...counts.map(([n, k]) => `${placeLabel(n)} ×${k}`)].join('   '), X + PX, y + 26, '600 11px "JetBrains Mono", monospace', INK2);
-  let size = 32;
-  do { c.font = `900 ${size}px Archivo, sans-serif`; size -= 2; } while (size > 20 && c.measureText(p.name.toUpperCase()).width > CW - PX * 2);
-  txt(fit(c, p.name.toUpperCase(), CW - PX * 2), X + PX, y + 64, c.font);
-  y += HEAD; hline(y);
-
-  // stats
-  const placed = p.entries.filter(x => x.place).length;
-  const stats = [[p.rank ? '#' + p.rank : '—', p.rank ? 'OF ' + rankedCount : 'UNRANKED'], [fmtPts(p.points), 'POINTS'], [p.rank ? topPct(p) + '%' : '—', 'TOP'], [`${placed}/${p.entries.length}`, 'PLACED']];
-  const sw = CW / 4;
-  c.fillStyle = INK; c.fillRect(X, y, sw, STATS);
-  stats.forEach(([big, small], i) => {
-    const sx = X + i * sw;
-    txt(big, sx + 14, y + 30, '800 22px "JetBrains Mono", monospace', i ? INK : PAPER);
-    txt(small, sx + 14, y + 46, '700 10px "JetBrains Mono", monospace', i ? INK2 : 'rgba(242,238,227,.75)');
-    if (i) { c.fillStyle = INK; c.fillRect(sx - 1, y, 2, STATS); }
-  });
-  y += STATS; hline(y);
-
-  // histogram
-  const bins = histogram(), peak = Math.max(...bins), me = p.points > 0 ? binOf(p.points) : -1;
-  txt('POINTS, EVERYONE', X + PX, y + 24, '800 10.5px "JetBrains Mono", monospace', INK2);
-  if (me >= 0) txt(`YOU: ${fmtPts(p.points)} PTS`, X + CW - PX, y + 24, '800 10.5px "JetBrains Mono", monospace', SIG, 'right');
-  const hx = X + PX, hw = CW - PX * 2, hy = y + 54, hh = 50, gap = 2, bw = (hw - gap * (bins.length - 1)) / bins.length;
-  bins.forEach((k, i) => {
-    const h = Math.max(2, k / peak * hh);
-    c.fillStyle = i === me ? SIG : RULE;
-    c.fillRect(hx + i * (bw + gap), hy + hh - h, bw, h);
-  });
-  c.fillStyle = INK; c.fillRect(hx, hy + hh, hw, 2);
-  if (me >= 0) {
-    const mx = hx + me * (bw + gap) + bw / 2;
-    c.fillStyle = SIG;
-    for (let d = hy - 4; d < hy + hh; d += 6) c.fillRect(mx - 1, d, 2, 3);
-    c.fillRect(mx - 16, hy - 20, 32, 15);
-    txt('YOU', mx, hy - 9, '800 9.5px "JetBrains Mono", monospace', '#fff', 'center');
-  }
-  c.font = '600 10px "JetBrains Mono", monospace';
-  txt('1 pt', hx, hy + hh + 16, c.font, INK3);
-  txt(`${Math.ceil(bins.length / 2)} pts`, hx + hw / 2, hy + hh + 16, c.font, INK3, 'center');
-  txt(`${bins.length} pts`, hx + hw, hy + hh + 16, c.font, INK3, 'right');
-  y += HIST; hline(y);
-
-  // events
-  rows.forEach((r, i) => {
-    const h = rowH(r);
-    if (r.place) {
-      c.fillStyle = mix(MEDAL[r.place], CARD, .2); c.fillRect(X, y, CW, h);
-      c.fillStyle = MEDAL[r.place]; c.fillRect(X, y, 5, h);
-    }
-    const ty = y + h / 2 - (r.lines.length - 1) * LH / 2 + 5;
-    r.lines.forEach((l, j) => txt(l, X + PX, ty + j * LH, EVF));
-    txt(r.place ? placeLabel(r.place) : '—', X + CW - PX, y + h / 2 + 5, `${r.place ? 800 : 600} 13px "JetBrains Mono", monospace`, r.place ? INK : INK3, 'right');
-    y += h;
-    if (i < rows.length - 1) hline(y, RULE, 1);
-  });
-  hline(y);
-
-  // footer: where to see everyone else
-  const host = siteUrl().replace(/^https?:\/\//, '').replace(/\/$/, '');
-  c.fillStyle = SIG; c.fillRect(X, y + 1, CW, FOOT - 1);
-  c.font = '800 11px "JetBrains Mono", monospace';
-  txt(fit(c, host ? `SEE EVERY RESULT → ${host.toUpperCase()}` : 'NORTH CREEK TSA TIEBREAKERS 2026–27', CW - PX * 2), X + PX, y + 22, c.font, '#fff');
-  c.strokeStyle = INK; c.lineWidth = 2; c.strokeRect(X + 1, M + 1, CW - 2, CH - 2);
-  c.textAlign = 'left';
-  return cv;
-}
-const canvasBlob = cv => new Promise(r => cv.toBlob(r, 'image/png'));
-const fileName = p => `${p.name} - TSA results.png`;
-
-let toastTimer;
-function toast(msg) {
-  $('pToast').textContent = msg;
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { $('pToast').textContent = ''; }, 2500);
-}
-
-async function share(kind, rethrow) {
-  const p = people.get(personKey);
-  if (!p) return;
+let loading = false;
+async function load(manual = false) {
+  if (loading) return;
+  loading = true;
+  if (manual) { $('refresh').classList.add('busy'); $('statusText').textContent = 'Syncing'; }
   try {
-    if (kind === 'text') { await navigator.clipboard.writeText(personText(p)); toast('Text copied'); }
-    if (kind === 'link') {
-      const url = personUrl(p);
-      if (!url) return toast('Links work on the hosted site');
-      await navigator.clipboard.writeText(url); toast('Link copied');
-    }
-    if (kind === 'img') {
-      if (!window.ClipboardItem || !navigator.clipboard?.write) throw new Error('no image clipboard');
-      // hand over the promise itself, without awaiting first, so the click's permission is still fresh
-      await navigator.clipboard.write([new ClipboardItem({ 'image/png': imgBlob(p) })]);
-      toast('Image copied, paste it anywhere');
-    }
-    if (kind === 'dl') {
-      const url = URL.createObjectURL(await imgBlob(p));
-      const a = Object.assign(document.createElement('a'), { href: url, download: fileName(p) });
-      document.body.appendChild(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 5000);
-      toast('Image saved');
-    }
-    if (kind === 'card') {
-      if (!mobileShare()) {
-        try { return await share('img', true); } catch { return share('dl'); }
+    const rows = await fetchSheet();
+    const sig = JSON.stringify(rows);
+    lastSync = new Date();
+    $('dot').className = 'dot';
+    if (sig !== lastSig) {
+      const first = !lastSig;
+      lastSig = sig;
+      const d = build(rows);
+      events = d.evs; students = d.list;
+      // flag events whose results changed since the last sync
+      for (const ev of events) {
+        const s = JSON.stringify([ev.pending, ev.teams]);
+        if (!first && evSigs.get(ev.id) !== s) freshAt.set(ev.id, Date.now());
+        evSigs.set(ev.id, s);
       }
-      // share only the picture: with text attached, the sheet's "Copy" copies the text instead of the image
-      const file = cardImg?.key === p.key && cardImg.file || new File([await imgBlob(p)], fileName(p), { type: 'image/png' });
-      if (navigator.canShare({ files: [file] })) await navigator.share({ files: [file] });
-      else return share('dl');
-    }
-    if (kind === 'native') {
-      const file = new File([await canvasBlob(await personCanvas(p))], fileName(p), { type: 'image/png' });
-      const data = { title: `${p.name} · TSA results`, text: personText(p) };
-      if (navigator.canShare?.({ files: [file] })) data.files = [file];
-      else if (personUrl(p)) data.url = personUrl(p);
-      await navigator.share(data);
+      renderHead(); render();
     }
   } catch (err) {
-    if (rethrow) throw err;
-    if (err?.name !== 'AbortError') toast(kind === 'img' ? "Couldn't copy the image here, try Save image" : "Couldn't do that in this browser");
+    $('dot').className = 'dot err';
+    $('statusText').textContent = 'Offline · retrying';
+    if (!events.length) $('main').innerHTML = `<div class="empty glass"><h2>Couldn't reach the results sheet</h2><p>${esc(err.message)}. It keeps trying in the background, or you can try again now.</p><button type="button" data-retry>Try again</button></div>`;
+  } finally {
+    loading = false;
+    $('refresh').classList.remove('busy');
+    tick();
   }
 }
 
-// ---------- Leaderboard ----------
-function renderLeaderboard() {
-  const ranked = [...people.values()].filter(p => p.rank).sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name));
-  const scroll = $('lbCard').querySelector('.pc-scroll')?.scrollTop || 0;
-  $('lbCard').innerHTML = `
-    <div class="pc-head">
-      <div class="pc-title">
-        <div class="idx"><span>North Creek TSA · ${rankedCount} ranked students</span></div>
-        <h2 id="lbTitle">Leaderboard</h2>
-      </div>
-      <button class="m-close" id="lbClose" type="button" aria-label="Close">×</button>
-    </div>
-    <div class="pc-scroll">
-      ${ranked.length ? `<ol class="lb-list">${ranked.map(p => {
-        const counts = [1, 2, 3, 4, 5].map(n => [n, p.entries.filter(x => x.place === n).length]).filter(([, c]) => c);
-        return `<li class="${p.rank <= 3 ? 'place p' + p.rank : ''}">
-          <span class="rk">#${p.rank}</span>
-          <span class="who-n">${nameBtn(p.name, '')}<small>${counts.map(([n, c]) => `${placeLabel(n)} ×${c}`).join(' · ')}</small></span>
-          <em>${fmtPts(p.points)}<i>pts</i></em>
-        </li>`;
-      }).join('')}</ol>` : '<div class="m-empty" style="margin:18px">No placements yet</div>'}
-    </div>
-    <div class="pc-pts">Points: 1st 4 · 2nd 3 · 3rd 2 · 4th 1 · 5th 0.5 · ties share a rank</div>`;
-  const sc = $('lbCard').querySelector('.pc-scroll');
-  if (sc) sc.scrollTop = scroll;
+/* ---------- Interaction ---------- */
+function syncUrl(push) {
+  const url = new URL(location.href);
+  q ? url.searchParams.set('q', q) : url.searchParams.delete('q');
+  view === 'students' ? url.searchParams.set('view', 'students') : url.searchParams.delete('view');
+  history[push ? 'pushState' : 'replaceState'](null, '', url);
 }
-function openLeaderboard() {
-  if ($('modal').open) $('modal').close();
-  if ($('pmodal').open) $('pmodal').close();
-  $('lbCard').innerHTML = '';
-  renderLeaderboard();
-  if (!$('lbmodal').open) { $('lbmodal').showModal(); $('lbCard').focus(); }
-  history.replaceState(null, '', '#leaderboard');
+function paintView() {
+  $('seg').dataset.view = view;
+  for (const b of $('seg').querySelectorAll('button')) b.setAttribute('aria-pressed', String(b.dataset.view === view));
 }
-$('lbBtn').addEventListener('click', openLeaderboard);
-$('lbmodal').addEventListener('click', ev => {
-  if (ev.target === $('lbmodal') || ev.target.closest('#lbClose')) $('lbmodal').close();
-});
-$('lbmodal').addEventListener('close', () => {
-  if (location.hash === '#leaderboard') history.replaceState(null, '', location.pathname + location.search);
-});
-
-function routeFromHash() {
-  const m = location.hash.match(/^#student=(.+)$/);
-  if (m) openPerson(decodeURIComponent(m[1]).replace(/-/g, ' '));
-  if (location.hash === '#leaderboard') openLeaderboard();
+function setQuery(v, { push = false } = {}) {
+  q = v; $('q').value = v; $('clear').hidden = !v; $('searchBox').classList.toggle('has', !!v);
+  syncUrl(push); render();
 }
-
-// ---------- Student finder ----------
-let finderHits = [], finderOn = 0;
-function renderFinder() {
-  const q = pkey($('pq').value);
-  const list = $('pqList');
-  if (!q) { list.hidden = true; $('pq').setAttribute('aria-expanded', 'false'); return; }
-  finderHits = [...people.values()]
-    .filter(p => p.key.includes(q))
-    .sort((a, b) => (b.key.startsWith(q) || b.key.includes(' ' + q)) - (a.key.startsWith(q) || a.key.includes(' ' + q)) || b.points - a.points || a.name.localeCompare(b.name))
-    .slice(0, 8);
-  finderOn = Math.min(finderOn, Math.max(0, finderHits.length - 1));
-  list.innerHTML = finderHits.length
-    ? finderHits.map((p, i) => `<li role="option" id="pq-${i}" data-p="${esc(p.key)}" class="${i === finderOn ? 'on' : ''}" aria-selected="${i === finderOn}">
-        <span>${markHit(p.name, norm($('pq').value))}</span><small>${p.rank ? `#${p.rank} · ${fmtPts(p.points)} pts` : `${p.entries.length} event${p.entries.length === 1 ? '' : 's'}`}</small></li>`).join('')
-    : '<li class="none">No students match</li>';
-  list.hidden = false;
-  $('pq').setAttribute('aria-expanded', 'true');
-  $('pq').setAttribute('aria-activedescendant', finderHits.length ? 'pq-' + finderOn : '');
+function setView(v, { push = false } = {}) {
+  view = v; animateNext = true; paintView(); syncUrl(push); render();
 }
-function pickFinder(key) {
-  $('pq').value = '';
-  $('pqList').hidden = true;
-  $('pq').setAttribute('aria-expanded', 'false');
-  openPerson(key);
+function toTools() {
+  const top = document.querySelector('.tools').getBoundingClientRect().top + scrollY - 12;
+  if (scrollY > top) scrollTo({ top: Math.max(0, top), behavior: reduced() ? 'auto' : 'smooth' });
 }
-$('pq').addEventListener('input', () => { finderOn = 0; renderFinder(); });
-$('pq').addEventListener('focus', renderFinder);
-$('pq').addEventListener('blur', () => setTimeout(() => { $('pqList').hidden = true; $('pq').setAttribute('aria-expanded', 'false'); }, 120));
-$('pq').addEventListener('keydown', ev => {
-  if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
-    ev.preventDefault();
-    if (!finderHits.length) return;
-    finderOn = (finderOn + (ev.key === 'ArrowDown' ? 1 : -1) + finderHits.length) % finderHits.length;
-    renderFinder();
-    $('pqList').querySelector('.on')?.scrollIntoView({ block: 'nearest' });
-  } else if (ev.key === 'Enter') {
-    ev.preventDefault();
-    if (finderHits[finderOn]) pickFinder(finderHits[finderOn].key);
-  } else if (ev.key === 'Escape') {
-    $('pq').value = ''; renderFinder();
-  }
-});
-$('pqList').addEventListener('mousedown', ev => {
-  const li = ev.target.closest('li[data-p]');
-  if (li) { ev.preventDefault(); pickFinder(li.dataset.p); }
-});
-
-// Names anywhere open the student card; event names on the card open the event
-document.addEventListener('click', ev => {
-  const n = ev.target.closest('.pname');
-  if (n) { ev.stopPropagation(); openPerson(n.dataset.p); return; }
-  const e = ev.target.closest('.pev');
-  if (e) { $('pmodal').close(); openModal(e.dataset.ev); }
-});
-$('pmodal').addEventListener('click', ev => { if (ev.target === $('pmodal')) $('pmodal').close(); });
-$('pmodal').addEventListener('close', () => {
-  personKey = null;
-  if (location.hash.startsWith('#student=')) history.replaceState(null, '', location.pathname + location.search);
-});
-$('pmodal').addEventListener('click', ev => {
-  if (ev.target.closest('#pClose')) return $('pmodal').close();
-  const b = ev.target.closest('[data-share]');
-  if (b) share(b.dataset.share);
-});
-window.addEventListener('hashchange', routeFromHash);
-
-$('board').addEventListener('click', ev => {
-  if (!ev.target.closest('[data-open]')) return;
-  openModal(ev.target.closest('.card').dataset.key);
-});
-
-$('mClose').addEventListener('click', () => $('modal').close());
-$('modal').addEventListener('click', ev => { if (ev.target === $('modal')) $('modal').close(); });
-$('modal').addEventListener('close', () => { openKey = null; });
-
-for (const b of document.querySelectorAll('[data-f]')) {
-  b.addEventListener('click', () => {
-    filterMode = b.dataset.f;
-    for (const x of document.querySelectorAll('[data-f]')) x.classList.toggle('on', x === b);
-    render();
+function jumpTo(id) {
+  if (view !== 'events') setView('events');
+  if (!$(id)) setQuery('');
+  requestAnimationFrame(() => {
+    const el = $(id);
+    if (!el) return;
+    el.scrollIntoView({ behavior: reduced() ? 'auto' : 'smooth', block: 'start' });
+    el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
   });
 }
 
-$('q').addEventListener('input', render);
-for (const b of document.querySelectorAll('[data-sort]')) {
-  b.addEventListener('click', () => {
-    sortMode = b.dataset.sort;
-    for (const x of document.querySelectorAll('[data-sort]')) x.classList.toggle('on', x === b);
-    render();
-  });
-}
+let typing;
+$('q').addEventListener('input', e => { clearTimeout(typing); const v = e.target.value; $('clear').hidden = !v; typing = setTimeout(() => setQuery(v), 90); });
+$('q').addEventListener('keydown', e => { if (e.key === 'Escape') setQuery(''); });
+$('clear').addEventListener('click', () => { setQuery(''); $('q').focus(); });
 $('refresh').addEventListener('click', () => load(true));
-document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
-window.addEventListener('resize', () => { if (events.length) render(); });
-document.fonts?.ready.then(() => { if (events.length) render(); });
 
-// Countdown to the NCTSA tiebreakers deadline (11:59 PM local time, Nov 29)
-const DEADLINE = new Date(2026, 10, 29, 23, 59, 0);
-const AB_KEY = 'alertbar-closed-' + DEADLINE.getTime();
-let abClosed = false;
-try { abClosed = localStorage.getItem(AB_KEY) === '1'; } catch {}
-$('abClose').addEventListener('click', () => {
-  abClosed = true;
-  $('alertbar').hidden = true;
-  try { localStorage.setItem(AB_KEY, '1'); } catch {}
+document.addEventListener('click', e => {
+  const v = e.target.closest('[data-view]');
+  if (v) { if (v.dataset.view !== view) setView(v.dataset.view, { push: true }); return; }
+  const vg = e.target.closest('[data-view-go]');
+  if (vg) { setView(vg.dataset.viewGo, { push: true }); toTools(); return; }
+  const p = e.target.closest('[data-person]');
+  if (p) { view = 'events'; paintView(); setQuery(p.dataset.person, { push: true }); toTools(); return; }
+  const j = e.target.closest('[data-jump]');
+  if (j) return jumpTo(j.dataset.jump);
+  if (e.target.closest('[data-clear]')) return setQuery('');
+  if (e.target.closest('[data-retry]')) return load(true);
 });
-new ResizeObserver(([e]) => document.documentElement.style.setProperty('--ab-h', e.target.offsetHeight + 'px')).observe($('alertbar'));
-// Once time is up the banner and timer go away; anyone watching it hit zero gets confetti
-let deadlineLive = null;
-function tickDeadline() {
-  const s = Math.max(0, Math.ceil((DEADLINE - Date.now()) / 1000));
-  if (!s) {
-    $('countdown').hidden = $('alertbar').hidden = true;
-    if (deadlineLive) confetti();
-    deadlineLive = false;
-    return;
-  }
-  deadlineLive = true;
-  const d = Math.floor(s / 86400), h = Math.floor(s / 3600) % 24, m = Math.floor(s / 60) % 60, sec = s % 60;
-  const two = n => String(n).padStart(2, '0');
-  $('cdD').textContent = two(d);
-  $('cdH').textContent = two(h);
-  $('cdM').textContent = two(m);
-  $('cdS').textContent = two(sec);
-  $('abTime').textContent = `${d ? d + 'd ' : ''}${two(h)}:${two(m)}:${two(sec)} left`;
-  $('countdown').hidden = false;
-  $('alertbar').hidden = abClosed;
-}
 
-function confetti() {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const cv = document.createElement('canvas');
-  cv.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:100';
-  document.body.appendChild(cv);
-  const ctx = cv.getContext('2d'), dpr = devicePixelRatio || 1;
-  const W = cv.width = innerWidth * dpr, H = cv.height = innerHeight * dpr;
-  const colors = ['#ff4f00', '#ffe14d', '#141414', '#2f6bff', '#19b36b', '#ff4fa3'];
-  const bits = [];
-  // Two cannons from the bottom corners, plus a shower from the top
-  const g = .35 * dpr;
-  for (let i = 0; i < 260; i++) {
-    const side = i % 3, b = { w: (6 + Math.random() * 6) * dpr, h: (8 + Math.random() * 10) * dpr,
-      r: Math.random() * 6, vr: (Math.random() - .5) * .3, c: colors[i % colors.length], delay: 0 };
-    if (side === 2) {
-      Object.assign(b, { x: Math.random() * W, y: -20 * dpr, vx: (Math.random() - .5) * 2 * dpr, vy: (2 + Math.random() * 4) * dpr, delay: Math.random() * 60 });
-    } else {
-      // tilt 0.15–0.6 rad off vertical toward the middle, fast enough to reach 60–110% of the screen height
-      const dir = side ? -1 : 1, t = .15 + Math.random() * .45, v = Math.sqrt(2 * g * H * (.6 + Math.random() * .5)) * 1.15;
-      Object.assign(b, { x: side ? W : 0, y: H, vx: Math.sin(t) * v * dir, vy: -Math.cos(t) * v });
-    }
-    bits.push(b);
-  }
-  let frame = 0;
-  (function draw() {
-    ctx.clearRect(0, 0, W, H);
-    let alive = 0;
-    for (const b of bits) {
-      if (frame < b.delay) { alive++; continue; }
-      b.vy += g; b.vx *= .99; b.vy *= .99;
-      b.x += b.vx; b.y += b.vy; b.r += b.vr;
-      if (b.y > H + 40 * dpr) continue;
-      alive++;
-      ctx.save();
-      ctx.translate(b.x, b.y); ctx.rotate(b.r);
-      ctx.fillStyle = b.c;
-      ctx.fillRect(-b.w / 2, -b.h / 2 * Math.abs(Math.cos(b.r * 2)), b.w, b.h * Math.abs(Math.cos(b.r * 2)));
-      ctx.restore();
-    }
-    frame++;
-    if (alive && frame < 600) requestAnimationFrame(draw); else cv.remove();
-  })();
-}
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && document.activeElement !== $('q') && !e.metaKey && !e.ctrlKey) { e.preventDefault(); $('q').focus(); }
+});
 
-tickDeadline();
+
+function fromUrl() {
+  const p = new URLSearchParams(location.search);
+  view = p.get('view') === 'students' ? 'students' : 'events';
+  paintView();
+  q = p.get('q') || ''; $('q').value = q; $('clear').hidden = !q; $('searchBox').classList.toggle('has', !!q);
+}
+window.addEventListener('popstate', () => { fromUrl(); render(); });
+
+const narrow = matchMedia('(max-width: 420px)');
+const setPh = () => { $('q').placeholder = narrow.matches ? 'Student or event' : 'Search a student or event'; };
+narrow.addEventListener('change', setPh); setPh();
+
+document.addEventListener('visibilitychange', () => { if (!document.hidden && (!lastSync || Date.now() - lastSync > 15_000)) load(); });
+setInterval(() => { if (!document.hidden) load(); }, REFRESH_MS);
+setInterval(tick, 10_000);
+
+// solid band behind the search row only while it is pinned to the top
+const sentinel = document.createElement('div');
+document.querySelector('.tools').before(sentinel);
+new IntersectionObserver(([e]) => document.querySelector('.tools').classList.toggle('stuck', !e.isIntersecting)).observe(sentinel);
+
+fromUrl();
 load();
-setInterval(load, REFRESH_MS);
-setInterval(() => { updateStatus(); tickDeadline(); }, 1000);
 </script>
 </body>
 </html>
